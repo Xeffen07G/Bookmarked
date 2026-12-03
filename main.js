@@ -238,205 +238,211 @@ const SoundFX = {
 };
 
 /* -------------------------------------------------------------------------
-   3. VIDEO INTRO (Full-screen MP4 -> Pause on Last Frame -> Ribbon Clip-Path)
-   Fine-tune these constants to match your video's final ribbon position.
+   3. INTRO ANIMATION (3D Book -> Plain Endpaper -> Pages -> Ribbon Portal)
    ------------------------------------------------------------------------- */
-const INTRO_RIBBON_CONFIG = {
-  RIBBON_CENTER_X: 50,     // Horizontal centre of the ribbon in % (0 - 100)
-  RIBBON_CENTER_Y: 50,     // Vertical centre of the ribbon in % (0 - 100)
-  RIBBON_WIDTH_PCT: 6,     // Width of the ribbon at the start of expansion in %
-  RIBBON_HEIGHT_PCT: 28,   // Height of the ribbon at the start of expansion in %
-  RIBBON_NOTCH_PCT: 5,     // Depth of the V-notch at the bottom of the ribbon in %
-  AUTO_PLAY_DELAY_MS: 1500 // Auto-play delay if user does not tap first
-};
-
 function initIntroAnimation() {
+  // If Three.js 3D book intro initialized cleanly, let it handle the intro
+  if (window.__THREE_INTRO_ACTIVE__) return;
+
+  const cssFallback = document.getElementById('intro-css-fallback');
+  const blackFade = document.getElementById('intro-black-fade');
+  if (cssFallback) cssFallback.hidden = false;
+  if (blackFade) blackFade.style.display = 'none';
+
   const overlay = document.getElementById('intro-overlay');
-  const video = document.getElementById('intro-video');
+  const header = document.getElementById('site-header');
+  const mainEl = document.getElementById('main-content');
+  const bookWrapper = document.getElementById('intro-book-wrapper');
+  const bookEl = document.getElementById('intro-book');
+  const coverAssembly = document.getElementById('intro-cover-assembly');
+  const bottomRibbon = document.getElementById('intro-bottom-ribbon');
+  const page1 = document.getElementById('intro-page-1');
+  const page2 = document.getElementById('intro-page-2');
+  const page3 = document.getElementById('intro-page-3');
+  const ribbon = document.getElementById('intro-ribbon');
+  const sparkle = document.getElementById('intro-sparkle');
   const promptEl = document.getElementById('intro-prompt');
   const skipBtn = document.getElementById('skip-intro-btn');
   const replayBtn = document.getElementById('replay-intro-btn');
-  const header = document.getElementById('site-header');
-  const mainEl = document.getElementById('main-content');
 
-  if (!overlay || !video) return;
+  if (!overlay) return;
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isCoarse = window.matchMedia('(pointer: coarse)').matches;
   const alreadySeen = sessionStorage.getItem('bookmarked_intro_seen') === 'true';
 
-  let autoPlayTimer = null;
-  let revealTl = null;
-  let hasStarted = false;
-  let hasRevealed = false;
-
-  const getVideoSrc = () => (
-    window.innerWidth < 768
-      ? 'assets/intro/intro-mobile.mp4'
-      : 'assets/intro/intro.mp4'
-  );
+  let floatTween = null;
+  let autoOpenTimer = null;
+  let introTl = null;
+  let hasOpened = false;
 
   const unlockAndHide = () => {
     overlay.hidden = true;
     document.body.classList.remove('intro-locked');
     if (mainEl) {
       mainEl.classList.remove('portal-revealing');
-      if (typeof gsap !== 'undefined') {
-        gsap.set(mainEl, { clearProps: 'clipPath,visibility' });
-      } else {
-        mainEl.style.visibility = '';
-        mainEl.style.clipPath = '';
-      }
+      gsap.set(mainEl, { clearProps: 'clipPath,visibility' });
     }
-    if (header) {
-      if (typeof gsap !== 'undefined') {
-        gsap.set(header, { clearProps: 'transform,opacity,visibility' });
-      } else {
-        header.style.visibility = '';
-      }
-    }
+    if (header) gsap.set(header, { clearProps: 'transform,opacity,visibility' });
     sessionStorage.setItem('bookmarked_intro_seen', 'true');
     if (window.ScrollTrigger) ScrollTrigger.refresh();
   };
 
-  const runRibbonReveal = () => {
-    if (hasRevealed) return;
-    hasRevealed = true;
-    clearTimeout(autoPlayTimer);
-    video.pause();
+  const resetBookState = () => {
+    hasOpened = false;
+    if (introTl) introTl.kill();
+    if (floatTween) floatTween.kill();
+    clearTimeout(autoOpenTimer);
+    if (mainEl) {
+      mainEl.classList.remove('portal-revealing');
+      gsap.set(mainEl, { visibility: 'hidden', clearProps: 'clipPath' });
+    }
+    if (header) gsap.set(header, { y: -110, opacity: 0, visibility: 'hidden' });
+    gsap.set(bookWrapper, { y: 0, scale: 1, rotationX: 0, rotationY: 0 });
+    gsap.set(bookEl, { x: 0 });
+    gsap.set([coverAssembly, page1, page2, page3], { rotationY: 0, filter: 'blur(0px)' });
+    gsap.set(bottomRibbon, { opacity: 1, y: 0 });
+    gsap.set(ribbon, { y: 0, rotationZ: 0 });
+    gsap.set(sparkle, { opacity: 0, scale: 0.4, rotation: -18 });
+    gsap.set(overlay, { opacity: 1 });
+    gsap.set(promptEl, { opacity: 1 });
+  };
+
+  overlay.addEventListener('mousemove', (e) => {
+    if (hasOpened || isCoarse || prefersReducedMotion || typeof gsap === 'undefined') return;
+    const xRatio = (e.clientX / window.innerWidth - 0.5) * 2;
+    const yRatio = (e.clientY / window.innerHeight - 0.5) * 2;
+    gsap.to(bookWrapper, {
+      rotationY: xRatio * 10,
+      rotationX: -yRatio * 7,
+      duration: 0.45,
+      ease: 'power2.out',
+      overwrite: 'auto'
+    });
+  }, { passive: true });
+
+  const runOpenSequence = () => {
+    if (hasOpened) return;
+    hasOpened = true;
+    clearTimeout(autoOpenTimer);
+    if (floatTween) floatTween.kill();
+    SoundFX.playPageTurn();
 
     if (prefersReducedMotion || typeof gsap === 'undefined') {
       if (mainEl) mainEl.style.visibility = 'visible';
       if (header) header.style.visibility = 'visible';
-      overlay.style.transition = 'opacity 0.5s ease';
+      overlay.style.transition = 'opacity 0.45s ease';
       overlay.style.opacity = '0';
-      setTimeout(unlockAndHide, 500);
+      setTimeout(unlockAndHide, 450);
       return;
     }
 
-    const {
-      RIBBON_CENTER_X: cx,
-      RIBBON_CENTER_Y: cy,
-      RIBBON_WIDTH_PCT: w,
-      RIBBON_HEIGHT_PCT: h,
-      RIBBON_NOTCH_PCT: notch
-    } = INTRO_RIBBON_CONFIG;
+    const shiftX = window.innerWidth < 680 ? 64 : 135;
 
-    const halfW = w / 2;
-    const topY = cy - h / 2;
-    const botY = cy + h / 2;
-    const notchY = botY - notch;
+    introTl = gsap.timeline({ onComplete: unlockAndHide });
 
-    const startClip = `polygon(${cx - halfW}% ${topY}%, ${cx + halfW}% ${topY}%, ${cx + halfW}% ${botY}%, ${cx}% ${notchY}%, ${cx - halfW}% ${botY}%)`;
-    const endClip = 'polygon(-5% -5%, 105% -5%, 105% 115%, 50% 100%, -5% 115%)';
-
-    if (mainEl) {
-      mainEl.style.visibility = 'visible';
-      mainEl.classList.add('portal-revealing');
-    }
-
-    revealTl = gsap.timeline({ onComplete: unlockAndHide });
-    revealTl
+    introTl
       .to(promptEl, { opacity: 0, duration: 0.25 }, 0)
-      .fromTo(mainEl, { clipPath: startClip }, {
-        clipPath: endClip,
-        duration: 1.25,
-        ease: 'power3.inOut'
+      .to(bookWrapper, {
+        y: -10,
+        rotationX: 0,
+        rotationY: 0,
+        scale: 1.07,
+        duration: 0.75,
+        ease: 'power2.inOut'
       }, 0)
-      .to(video, { opacity: 0, duration: 0.65, ease: 'power2.out' }, 0.75)
-      .to(overlay, { opacity: 0, duration: 0.45, ease: 'power2.out' }, 1.05)
-      .set(header, { visibility: 'visible' }, 1.05)
-      .to(header, { y: 0, opacity: 1, duration: 0.65, ease: 'power3.out' }, 1.08)
+      .to(bottomRibbon, { opacity: 0, y: -12, duration: 0.35 }, 0.8)
+      .to(coverAssembly, {
+        rotationY: -170,
+        duration: 1.0,
+        ease: 'power3.inOut'
+      }, 0.8)
+      .to(bookEl, {
+        x: shiftX,
+        duration: 1.0,
+        ease: 'power3.inOut'
+      }, 0.8)
+      .to(page1, { rotationY: -162, filter: 'blur(1px)', duration: 0.32, ease: 'power2.inOut' }, 1.8)
+      .to(page1, { filter: 'blur(0px)', duration: 0.14 }, 2.12)
+      .to(page2, { rotationY: -158, filter: 'blur(1px)', duration: 0.32, ease: 'power2.inOut' }, 2.0)
+      .to(page2, { filter: 'blur(0px)', duration: 0.14 }, 2.32)
+      .to(page3, { rotationY: -154, filter: 'blur(1px)', duration: 0.32, ease: 'power2.inOut' }, 2.2)
+      .to(page3, { filter: 'blur(0px)', duration: 0.14 }, 2.52)
+      .to(ribbon, { y: 210, duration: 0.65, ease: 'power2.out' }, 3.0)
+      .to(ribbon, { rotationZ: 7, duration: 0.18, ease: 'sine.inOut' }, 3.35)
+      .to(ribbon, { rotationZ: -5, duration: 0.18, ease: 'sine.inOut' }, 3.53)
+      .to(ribbon, { rotationZ: 2.5, duration: 0.16, ease: 'sine.inOut' }, 3.71)
+      .to(ribbon, { rotationZ: 0, duration: 0.16, ease: 'sine.out' }, 3.87)
+      .to(sparkle, { opacity: 1, scale: 1, rotation: 0, duration: 0.4, ease: 'back.out(2)' }, 3.25)
+      .add(() => {
+        if (mainEl) {
+          mainEl.style.visibility = 'visible';
+          mainEl.classList.add('portal-revealing');
+        }
+      }, 3.8)
+      .fromTo(
+        mainEl,
+        { clipPath: 'polygon(49% 38%, 51% 38%, 51% 56%, 50% 52%, 49% 56%)' },
+        {
+          clipPath: 'polygon(-5% -5%, 105% -5%, 105% 115%, 50% 100%, -5% 115%)',
+          duration: 1.05,
+          ease: 'power3.inOut'
+        },
+        3.82
+      )
+      .to(overlay, { opacity: 0, duration: 0.4, ease: 'power2.out' }, 4.85)
+      .set(header, { visibility: 'visible' }, 4.85)
+      .to(header, { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out' }, 4.88)
       .from('.hero-copy > *, .hero-visual', {
-        y: 22,
+        y: 26,
         opacity: 0,
         stagger: 0.08,
-        duration: 0.75,
-        ease: 'power2.out',
+        duration: 0.7,
+        ease: 'power3.out',
         clearProps: 'transform,opacity'
-      }, 1.15);
+      }, 4.95);
   };
 
-  const startPlayback = () => {
-    if (hasStarted) return;
-    hasStarted = true;
-    clearTimeout(autoPlayTimer);
-    if (promptEl && typeof gsap !== 'undefined') {
-      gsap.to(promptEl, { opacity: 0, duration: 0.3 });
-    }
-    const playPromise = video.play();
-    if (playPromise && typeof playPromise.catch === 'function') {
-      playPromise.catch(() => {
-        // If autoplay is blocked, reveal cleanly on user tap or fallback
-        runRibbonReveal();
-      });
-    }
-  };
-
-  const resetAndPrepare = () => {
-    hasStarted = false;
-    hasRevealed = false;
-    if (revealTl) revealTl.kill();
-    clearTimeout(autoPlayTimer);
-
+  const startIntro = () => {
+    resetBookState();
     overlay.hidden = false;
     document.body.classList.add('intro-locked');
 
-    if (typeof gsap !== 'undefined') {
-      gsap.set(overlay, { opacity: 1 });
-      gsap.set(video, { opacity: 1 });
-      gsap.set(promptEl, { opacity: 1 });
-      if (mainEl) {
-        mainEl.classList.remove('portal-revealing');
-        gsap.set(mainEl, { visibility: 'hidden', clearProps: 'clipPath' });
-      }
-      if (header) gsap.set(header, { y: -110, opacity: 0, visibility: 'hidden' });
-    }
-
-    const src = getVideoSrc();
-    if (video.getAttribute('src') !== src) {
-      video.setAttribute('src', src);
-    }
-    video.currentTime = 0;
-
-    if (prefersReducedMotion) {
-      autoPlayTimer = setTimeout(runRibbonReveal, 350);
+    if (prefersReducedMotion || typeof gsap === 'undefined') {
+      autoOpenTimer = setTimeout(runOpenSequence, 600);
       return;
     }
 
-    autoPlayTimer = setTimeout(startPlayback, INTRO_RIBBON_CONFIG.AUTO_PLAY_DELAY_MS);
+    floatTween = gsap.to(bookWrapper, {
+      y: -12,
+      duration: 1.7,
+      yoyo: true,
+      repeat: -1,
+      ease: 'sine.inOut'
+    });
+
+    autoOpenTimer = setTimeout(runOpenSequence, 2500);
   };
 
-  video.addEventListener('ended', () => {
-    video.pause();
-    runRibbonReveal();
-  });
-
-  // Graceful fallback if intro.mp4 / intro-mobile.mp4 is not present yet
-  video.addEventListener('error', () => {
-    if (!hasRevealed) {
-      runRibbonReveal();
-    }
-  });
-
-  video.addEventListener('click', () => {
-    if (!hasStarted) {
-      startPlayback();
-    } else if (!hasRevealed) {
-      runRibbonReveal();
+  bookWrapper.addEventListener('click', runOpenSequence);
+  bookWrapper.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      runOpenSequence();
     }
   });
 
   skipBtn.addEventListener('click', () => {
-    clearTimeout(autoPlayTimer);
-    if (revealTl) revealTl.kill();
-    video.pause();
+    clearTimeout(autoOpenTimer);
+    if (floatTween) floatTween.kill();
+    if (introTl) introTl.kill();
     unlockAndHide();
   });
 
   if (replayBtn) {
     replayBtn.addEventListener('click', () => {
       window.scrollTo({ top: 0, behavior: 'instant' });
-      resetAndPrepare();
+      startIntro();
     });
   }
 
@@ -444,7 +450,7 @@ function initIntroAnimation() {
     overlay.hidden = true;
     document.body.classList.remove('intro-locked');
   } else {
-    resetAndPrepare();
+    startIntro();
   }
 }
 
