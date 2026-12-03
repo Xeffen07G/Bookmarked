@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 56" width="200" height="56" role="img" aria-label="Techno India Group Logo Placeholder">
+  <!-- PLACEHOLDER LOGO: Replace this file with the official Techno India Group logo (PNG or SVG) -->
+  <rect x="1" y="1" width="198" height="54" rx="6" fill="#F6F1E7" stroke="#111111" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <circle cx="25" cy="28" r="11" fill="none" stroke="#D7191F" stroke-width="2"/>
+  <path d="M20 28h10M25 23v10" stroke="#111111" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="44" y="26" font-family="Georgia, serif" font-size="12" font-weight="700" fill="#111111" letter-spacing="0.5">TECHNO INDIA GROUP</text>
+  <text x="44" y="40" font-family="sans-serif" font-size="9" fill="#6B5E52" letter-spacing="1">LOGO PLACEHOLDER</text>
+</svg>

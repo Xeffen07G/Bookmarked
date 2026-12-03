@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BOOKMARKED — Different Readers. Shared Stories. | School of the Future, TIU WB</title>
+  <meta name="description" content="BOOKMARKED is the college book club of School of the Future, Techno India University, West Bengal. Different Readers. Shared Stories." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="paper-grain">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Custom Bookmark Cursor -->
+  <div id="custom-cursor" class="custom-cursor" aria-hidden="true">
+    <svg viewBox="0 0 24 32" width="22" height="28">
+      <path d="M4 2h16v27l-8-6-8 6V2z" fill="#FFB627" stroke="#141414" stroke-width="2.5"/>
+    </svg>
+  </div>
+
+  <!-- Right-Edge Scroll Progress Bookmark -->
+  <aside class="scroll-bookmark-track" aria-hidden="true">
+    <div id="scroll-bookmark" class="scroll-bookmark">
+      <span class="scroll-bookmark-label" id="scroll-bookmark-pct">0%</span>
+      <svg viewBox="0 0 24 44" width="22" height="40">
+        <path d="M2 2h20v38l-10-7-10 7V2z" fill="#FFB627" stroke="#141414" stroke-width="2.5"/>
+      </svg>
+    </div>
+  </aside>
+
+  <!-- =====================================================================
+       1) INTRO: THE BOOK OPENS (Cream background, nothing else visible)
+       ===================================================================== -->
+  <div id="intro-overlay" class="intro-overlay paper-grain" role="dialog" aria-modal="true" aria-label="Welcome to Bookmarked">
+    <div id="intro-book-wrapper" class="intro-book-wrapper" tabindex="0" role="button" aria-label="Tap to open the Bookmarked hardback book">
+      <div id="intro-book" class="intro-book">
+        <div class="book-ground-shadow" aria-hidden="true"></div>
+        <div class="book-back-board"></div>
+        <div class="book-page-block-right" aria-hidden="true"></div>
+        <div class="book-page-block-bottom" aria-hidden="true"></div>
+        <div id="intro-bottom-ribbon" class="book-bottom-ribbon" aria-hidden="true"></div>
+
+        <!-- Settled Right-Hand Page -->
+        <div id="intro-base-page" class="book-base-page paper-grain">
+          <div class="page-frame" aria-hidden="true"></div>
+          <span class="page-chapter">CHAPTER I</span>
+          <p class="page-epigraph">“Different Readers.<br/>Shared Stories.”</p>
+          <span class="page-folio">TIU · WEST BENGAL</span>
+
+          <div id="intro-ribbon" class="intro-ribbon" aria-hidden="true">
+            <div class="intro-ribbon-tail"></div>
+          </div>
+
+          <svg id="intro-sparkle" class="intro-sparkle" viewBox="0 0 48 48" width="36" height="36" aria-hidden="true">
+            <path d="M24 4 L27 19 L42 22 L27 25 L24 40 L21 25 L6 22 L21 19 Z" fill="#FFB627" stroke="#141414" stroke-width="2.5" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <div id="intro-page-3" class="book-flip-page paper-grain"></div>
+        <div id="intro-page-2" class="book-flip-page paper-grain"></div>
+        <div id="intro-page-1" class="book-flip-page paper-grain"></div>
+
+        <div class="book-spine" aria-hidden="true">
+          <span>BOOKMARKED</span>
+        </div>
+
+        <div id="intro-cover-assembly" class="book-cover-assembly">
+          <div class="book-front-cover">
+            <div class="cover-border">
+              <span class="cover-kicker">SCHOOL OF THE FUTURE · TIU WB</span>
+              <h2 class="cover-title">BOOKMARKED</h2>
+              <div class="cover-ribbon-emblem" aria-hidden="true">
+                <svg viewBox="0 0 40 56" width="38" height="52">
+                  <path d="M4 2h32v50l-16-11L4 52V2z" fill="#FFB627" stroke="#141414" stroke-width="2.5"/>
+                </svg>
+              </div>
+              <p class="cover-tagline">DIFFERENT READERS.<br/>SHARED STORIES.</p>
+            </div>
+          </div>
+          <div class="book-inside-cover" aria-hidden="true">
+            <div class="endpaper-pattern"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p id="intro-prompt" class="intro-prompt">
+      <span class="pulsing-dot" aria-hidden="true"></span>
+      Tap to open
+    </p>
+
+    <button type="button" id="skip-intro-btn" class="skip-intro-btn">
+      Skip intro &rarr;
+    </button>
+  </div>
+
+  <!-- =====================================================================
+       STICKY FLOATING PILL NAVBAR (6 Items Only)
+       ===================================================================== -->
+  <header id="site-header" class="site-header">
+    <nav class="navbar container" aria-label="Primary Navigation">
+      <a href="#home" class="nav-brand" aria-label="BOOKMARKED Home">
+        BOOKM<span class="ribbon-a-mini" aria-hidden="true">A</span>RKED
+      </a>
+
+      <ul id="nav-menu" class="nav-menu">
+        <li><a href="#picks" class="nav-link">Picks</a></li>
+        <li><a href="#shelves" class="nav-link">Shelf</a></li>
+        <li><a href="#events" class="nav-link">Events</a></li>
+        <li><a href="#currently-reading" class="nav-link">Winners</a></li>
+        <li><a href="#about" class="nav-link">FAQ</a></li>
+        <li><a href="#join" class="nav-link nav-link-cta">Join</a></li>
+      </ul>
+
+      <div class="nav-controls">
+        <button type="button" id="sound-toggle" class="sound-toggle" aria-pressed="false" title="Toggle subtle page-turn sound">
+          <svg class="icon-sound-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+          <svg class="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          </svg>
+          <span class="sr-only">Toggle page-turn sound</span>
+        </button>
+
+        <button type="button" id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation menu">
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <!-- =====================================================================
+         HERO (Flat Crimson Panel, 1.6x Overlapping Book Stack, 3 Bubbles)
+         ===================================================================== -->
+    <section id="home" class="panel panel-crimson hero-section" aria-label="Reception">
+      <div class="container">
+        <div class="hero-logos-strip">
+          <span class="inst-logo-wordmark">School of the Future</span>
+          <span class="inst-dot" aria-hidden="true">&bull;</span>
+          <span class="inst-logo-wordmark">Techno India Group</span>
+          <span class="inst-dot" aria-hidden="true">&bull;</span>
+          <span class="inst-logo-wordmark">Techno India University, WB</span>
+        </div>
+
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <h1 class="hero-wordmark" aria-label="BOOKMARKED">
+              BOOKM<span class="ribbon-a" aria-hidden="true">
+                <svg class="ribbon-a-svg" viewBox="0 0 72 96">
+                  <path d="M8 4 H64 V92 L36 72 L8 92 Z" fill="#FFB627" stroke="#141414" stroke-width="4.5" stroke-linejoin="round"/>
+                  <path d="M36 18 L22 54 H50 Z" fill="#D7191F" stroke="#141414" stroke-width="3"/>
+                  <rect x="26" y="42" width="20" height="6" fill="#FFB627"/>
+                </svg>
+              </span>RKED
+            </h1>
+
+            <p class="hero-tagline">DIFFERENT READERS. SHARED STORIES.</p>
+            <div class="hero-marigold-rule" aria-hidden="true"></div>
+
+            <p class="hero-subtitle">
+              The college book club of <strong>School of the Future, Techno India University, West Bengal</strong>—a lively commons for curious minds, dog-eared paperbacks, and campus conversations.
+            </p>
+
+            <div class="hero-ctas-wrap">
+              <div class="hero-ctas">
+                <a href="#join" class="btn btn-marigold">Join the Club</a>
+                <a href="#shelves" class="btn btn-cream-outline">Explore the shelf</a>
+              </div>
+              <div class="hero-margin-note" aria-hidden="true">
+                <svg viewBox="0 0 44 28" width="40" height="24">
+                  <path d="M40 6 C26 2, 12 10, 6 22 M6 22 L4 13 M6 22 L14 20" fill="none" stroke="#FFB627" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>free for every student!</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-visual">
+            <!-- 3 Floating Marigold & Cream Speech Bubbles -->
+            <div class="speech-bubble bubble-marigold float-bubble-1" aria-hidden="true">• • •</div>
+            <div class="speech-bubble bubble-cream float-bubble-2" aria-hidden="true">• • •</div>
+            <div class="speech-bubble bubble-marigold bubble-3 float-bubble-3" aria-hidden="true">“ ”</div>
+
+            <!-- Small floating books & sparks that drift with cursor -->
+            <svg class="hero-float-decor decor-1" data-depth="24" viewBox="0 0 44 44" width="42" height="42" aria-hidden="true">
+              <path d="M22 4 L25 18 L39 21 L25 24 L22 38 L19 24 L5 21 L19 18 Z" fill="#FFB627" stroke="#141414" stroke-width="2.5"/>
+            </svg>
+            <svg class="hero-float-decor decor-2" data-depth="18" viewBox="0 0 54 44" width="50" height="40" aria-hidden="true">
+              <rect x="4" y="6" width="46" height="32" rx="6" fill="#F6F1E7" stroke="#141414" stroke-width="3"/>
+              <line x1="27" y1="6" x2="27" y2="38" stroke="#141414" stroke-width="2.5"/>
+              <path d="M35 6h8v18l-4-3-4 3z" fill="#FFB627" stroke="#141414" stroke-width="2"/>
+            </svg>
+            <svg class="hero-float-decor decor-3" data-depth="28" viewBox="0 0 40 40" width="32" height="32" aria-hidden="true">
+              <circle cx="20" cy="20" r="9" fill="#F6F1E7" stroke="#141414" stroke-width="3"/>
+            </svg>
+
+            <!-- 1.6x Larger Illustrated Book Stack overlapping the bottom curve -->
+            <div id="hero-books-stage" class="hero-books-stage">
+              <svg class="hero-books-svg" viewBox="0 0 420 380" role="img" aria-label="Stack of three hardback books with mottos Good Books, Better People, Brighter Conversations, and an open book in front">
+                <g transform="translate(24, 198) rotate(-1.5)">
+                  <rect x="6" y="6" width="350" height="68" rx="10" fill="#141414"/>
+                  <rect x="0" y="0" width="350" height="68" rx="10" fill="#0B3C49" stroke="#141414" stroke-width="4"/>
+                  <rect x="14" y="8" width="24" height="52" rx="4" fill="#F6F1E7" stroke="#141414" stroke-width="3"/>
+                  <text x="56" y="42" font-family="Playfair Display, Georgia, serif" font-weight="900" font-size="22" fill="#F6F1E7">Brighter Conversations.</text>
+                </g>
+
+                <g transform="translate(52, 124) rotate(1.5)">
+                  <rect x="6" y="6" width="315" height="66" rx="10" fill="#141414"/>
+                  <rect x="0" y="0" width="315" height="66" rx="10" fill="#FFB627" stroke="#141414" stroke-width="4"/>
+                  <rect x="14" y="8" width="22" height="50" rx="4" fill="#F6F1E7" stroke="#141414" stroke-width="3"/>
+                  <text x="54" y="41" font-family="Playfair Display, Georgia, serif" font-weight="900" font-size="23" fill="#141414">Better People.</text>
+                </g>
+
+                <g transform="translate(78, 52) rotate(-2)">
+                  <rect x="6" y="6" width="270" height="64" rx="10" fill="#141414"/>
+                  <rect x="0" y="0" width="270" height="64" rx="10" fill="#F6F1E7" stroke="#141414" stroke-width="4"/>
+                  <rect x="14" y="8" width="20" height="48" rx="4" fill="#FFB627" stroke="#141414" stroke-width="3"/>
+                  <text x="52" y="40" font-family="Playfair Display, Georgia, serif" font-weight="900" font-size="24" fill="#141414">Good Books.</text>
+                </g>
+
+                <g transform="translate(88, 278)">
+                  <rect x="6" y="6" width="244" height="72" rx="10" fill="#141414"/>
+                  <path d="M0 10 Q61 0 122 12 Q183 0 244 10 V72 Q183 62 122 74 Q61 62 0 72 Z" fill="#F6F1E7" stroke="#141414" stroke-width="4" stroke-linejoin="round"/>
+                  <line x1="122" y1="12" x2="122" y2="74" stroke="#141414" stroke-width="3.5"/>
+                  <line x1="22" y1="28" x2="98" y2="28" stroke="#141414" stroke-width="3" stroke-linecap="round"/>
+                  <line x1="22" y1="42" x2="84" y2="42" stroke="#141414" stroke-width="3" stroke-linecap="round"/>
+                  <line x1="146" y1="28" x2="222" y2="28" stroke="#141414" stroke-width="3" stroke-linecap="round"/>
+                  <line x1="146" y1="42" x2="206" y2="42" stroke="#141414" stroke-width="3" stroke-linecap="round"/>
+                  <path d="M188 7 H208 V56 L198 46 L188 56 Z" fill="#D7191F" stroke="#141414" stroke-width="2.5"/>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-bottom-curve" aria-hidden="true">
+        <svg viewBox="0 0 1440 84" preserveAspectRatio="none">
+          <path d="M0,0 C420,88 1020,88 1440,0 L1440,84 L0,84 Z" fill="#F6F1E7"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         1) INTERACTIVE LIBRARY SHELF (Merged Single Shelf on Cream Panel)
+         ===================================================================== -->
+    <section id="shelves" class="panel panel-cream section shelf-section" aria-labelledby="shelf-heading">
+      <div class="container">
+        <div class="section-header section-header-row">
+          <div>
+            <span class="section-tag">01 · INTERACTIVE LIBRARY SHELF</span>
+            <h2 id="shelf-heading" class="section-title-anton">BROWSE THE SHELF</h2>
+            <p class="section-subtitle">Scroll, drag, swipe, or use arrow keys. The centred book pops into 3D—click to open.</p>
+          </div>
+          <div class="carousel-controls">
+            <button type="button" id="shelf-prev" class="carousel-btn" aria-label="Previous book on shelf">&larr;</button>
+            <button type="button" id="shelf-next" class="carousel-btn" aria-label="Next book on shelf">&rarr;</button>
+          </div>
+        </div>
+
+        <!-- Genre Filter Chips -->
+        <div class="genre-tabs" role="tablist" aria-label="Filter shelf by genre">
+          <button type="button" class="genre-tab active" role="tab" aria-selected="true" data-genre="All">All (32)</button>
+          <button type="button" class="genre-tab" role="tab" aria-selected="false" data-genre="Horror">Horror</button>
+          <button type="button" class="genre-tab" role="tab" aria-selected="false" data-genre="Sci-Fi">Sci-Fi</button>
+          <button type="button" class="genre-tab" role="tab" aria-selected="false" data-genre="Romance">Romance</button>
+          <button type="button" class="genre-tab" role="tab" aria-selected="false" data-genre="Thriller">Thriller</button>
+          <button type="button" class="genre-tab" role="tab" aria-selected="false" data-genre="Literary">Literary</button>
+          <button type="button" class="genre-tab" role="tab" aria-selected="false" data-genre="Fantasy">Fantasy</button>
+          <button type="button" class="genre-tab" role="tab" aria-selected="false" data-genre="Poetry">Poetry</button>
+          <button type="button" class="genre-tab" role="tab" aria-selected="false" data-genre="Indian Authors">Indian Authors</button>
+          <button type="button" class="genre-tab" role="tab" aria-selected="false" data-genre="Classics">Classics</button>
+        </div>
+      </div>
+
+      <!-- One Long Interactive Shelf -->
+      <div id="library-shelf-viewport" class="library-shelf-viewport" tabindex="0" aria-label="Interactive horizontal bookshelf">
+        <div id="library-shelf-track" class="library-shelf-track">
+          <!-- 32 3D book spines rendered immediately on load from data.js -->
+        </div>
+      </div>
+      <div class="shelf-ink-plank" aria-hidden="true"></div>
+
+      <!-- Centred Book Spotlight Readout (Crossfades as you scrub) -->
+      <div class="container">
+        <div id="shelf-spotlight" class="shelf-spotlight" aria-live="polite">
+          <div class="spotlight-meta">
+            <span id="spot-genre" class="spot-badge">Genre</span>
+            <span id="spot-rating" class="spot-rating">★ 4.9</span>
+          </div>
+          <h3 id="spot-title" class="spot-title">The Shadow Lines</h3>
+          <p id="spot-author" class="spot-author">by Amitav Ghosh</p>
+          <p id="spot-recommender" class="spot-recommender">Recommended by Ananya Sen</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         4) HOW IT WORKS (Marigold Panel, 4 Tilted Fanned Step Cards)
+         ===================================================================== -->
+    <section id="how-it-works" class="panel panel-marigold panel-overlap section" aria-labelledby="how-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">02 · HOW IT WORKS</span>
+          <h2 id="how-heading" class="section-title-anton">FOUR EASY CHAPTERS</h2>
+          <p class="section-subtitle">No reading pressure, no pop quizzes—just good stories and campus company.</p>
+        </div>
+
+        <div class="how-cards-fan">
+          <article class="how-card how-card-cream" data-tilt="-5">
+            <div class="how-card-top">
+              <span class="how-step-num">01</span>
+              <svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">
+                <circle cx="21" cy="21" r="12"/>
+                <line x1="30" y1="30" x2="42" y2="42"/>
+              </svg>
+            </div>
+            <h3>Explore the picks</h3>
+            <p>Browse our campus shelf and see what fellow students are raving about.</p>
+            <span class="how-note">start anywhere!</span>
+          </article>
+
+          <article class="how-card how-card-crimson" data-tilt="3">
+            <div class="how-card-top">
+              <span class="how-step-num">02</span>
+              <svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="8" y="10" width="32" height="28" rx="4"/>
+                <polyline points="16 24 22 30 34 18"/>
+              </svg>
+            </div>
+            <h3>Vote</h3>
+            <p>Pick next month’s shared read together in our open campus poll.</p>
+            <span class="how-note">every voice counts</span>
+          </article>
+
+          <article class="how-card how-card-teal" data-tilt="-3">
+            <div class="how-card-top">
+              <span class="how-step-num">03</span>
+              <svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 12h16a4 4 0 0 1 4 4v22a4 4 0 0 0-4-4H6z"/>
+                <path d="M42 12H26a4 4 0 0 0-4 4v22a4 4 0 0 1 4-4h16z"/>
+              </svg>
+            </div>
+            <h3>Read at your own pace</h3>
+            <p>Ten pages a night or a weekend binge—finish what you can, spoiler-free.</p>
+            <span class="how-note">zero stress</span>
+          </article>
+
+          <article class="how-card how-card-ink" data-tilt="5">
+            <div class="how-card-top">
+              <span class="how-step-num">04</span>
+              <svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 10h32v22H18l-10 8V10z"/>
+                <circle cx="18" cy="21" r="1.5" fill="currentColor"/>
+                <circle cx="24" cy="21" r="1.5" fill="currentColor"/>
+                <circle cx="30" cy="21" r="1.5" fill="currentColor"/>
+              </svg>
+            </div>
+            <h3>Join the meetup</h3>
+            <p>Pull up a chair at School of the Future for chai, debates, and book swaps.</p>
+            <span class="how-note">chai included!</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         DIAGONAL SCROLLING TICKER BAND
+         ===================================================================== -->
+    <div class="ticker-band-wrap" aria-hidden="true">
+      <div class="ticker-band">
+        <div class="ticker-track">
+          <span>NEXT MEETUP: DEC 20 * BRING A BOOK * BRING A FRIEND *&nbsp;</span>
+          <span>NEXT MEETUP: DEC 20 * BRING A BOOK * BRING A FRIEND *&nbsp;</span>
+          <span>NEXT MEETUP: DEC 20 * BRING A BOOK * BRING A FRIEND *&nbsp;</span>
+          <span>NEXT MEETUP: DEC 20 * BRING A BOOK * BRING A FRIEND *&nbsp;</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         5) GENRE SECTION (Crimson Panel, Giant Anton Words + Floating Covers)
+         ===================================================================== -->
+    <section id="genres" class="panel panel-crimson panel-overlap section genre-showcase-section" aria-labelledby="genres-heading">
+      <div class="container genre-showcase-container">
+        <div class="section-header">
+          <span class="section-tag">03 · EVERY AISLE</span>
+          <h2 id="genres-heading" class="sr-only">Browse by Genre</h2>
+        </div>
+
+        <div id="genre-words-list" class="genre-words-list">
+          <button type="button" class="genre-word-item" data-genre="Horror">Horror</button>
+          <button type="button" class="genre-word-item" data-genre="Sci-Fi">Sci-Fi</button>
+          <button type="button" class="genre-word-item" data-genre="Romance">Romance</button>
+          <button type="button" class="genre-word-item" data-genre="Thriller">Thriller</button>
+          <button type="button" class="genre-word-item" data-genre="Literary">Literary</button>
+          <button type="button" class="genre-word-item" data-genre="Fantasy">Fantasy</button>
+          <button type="button" class="genre-word-item" data-genre="Poetry">Poetry</button>
+          <button type="button" class="genre-word-item" data-genre="Indian Authors">Indian Authors</button>
+          <button type="button" class="genre-word-item" data-genre="Classics">Classics</button>
+        </div>
+
+        <!-- 3 Floating Covers Container -->
+        <div id="genre-floating-covers" class="genre-floating-covers" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         READERS' PICKS (Cream Panel)
+         ===================================================================== -->
+    <section id="picks" class="panel panel-cream panel-overlap section" aria-labelledby="picks-heading">
+      <div class="container">
+        <div class="section-header section-header-row">
+          <div>
+            <span class="section-tag">04 · RECOMMENDATION WALL</span>
+            <h2 id="picks-heading" class="section-title-anton">READERS’ PICKS</h2>
+            <p class="section-subtitle">Handwritten notes from members across School of the Future.</p>
+          </div>
+          <div class="carousel-controls">
+            <button type="button" id="picks-prev" class="carousel-btn" aria-label="Previous recommendation">&larr;</button>
+            <button type="button" id="picks-next" class="carousel-btn" aria-label="Next recommendation">&rarr;</button>
+          </div>
+        </div>
+
+        <div id="picks-carousel" class="picks-carousel" tabindex="0" aria-label="Readers picks recommendation carousel"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         "WANT TO JOIN THE CLUB?" BAND (Between Picks and Events)
+         ===================================================================== -->
+    <section class="panel panel-teal panel-overlap join-cta-band" aria-label="Join the Club Call to Action">
+      <div class="container join-cta-inner">
+        <div>
+          <span class="join-cta-note">open to all TIU students</span>
+          <h2 class="join-cta-title">WANT TO JOIN THE CLUB?</h2>
+        </div>
+        <a href="#join" class="btn btn-marigold">Claim Your Library Card &rarr;</a>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         EVENTS (Marigold Panel)
+         ===================================================================== -->
+    <section id="events" class="panel panel-marigold panel-overlap section" aria-labelledby="events-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">05 · THE NOTICE BOARD</span>
+          <h2 id="events-heading" class="section-title-anton">MEETUPS &amp; EVENTS</h2>
+          <p class="section-subtitle">Pin these dates to your calendar—bring a book, a friend, or just your thoughts.</p>
+        </div>
+
+        <div class="events-filter-bar">
+          <button type="button" class="events-toggle-btn active" data-filter="upcoming">Upcoming Meetups</button>
+          <button type="button" class="events-toggle-btn" data-filter="past">Past Archive</button>
+        </div>
+
+        <div id="notice-board" class="notice-board reveal-up"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         CURRENTLY READING / WINNERS (Cream Panel)
+         ===================================================================== -->
+    <section id="currently-reading" class="panel panel-cream panel-overlap section" aria-labelledby="desk-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">06 · MONTHLY SPOTLIGHT &amp; WINNERS</span>
+          <h2 id="desk-heading" class="section-title-anton">CURRENTLY READING</h2>
+          <p class="section-subtitle">This month’s winning club vote on the reading desk.</p>
+        </div>
+
+        <div id="reading-desk-scene" class="reading-desk-scene reveal-up"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VOICES (Crimson Panel)
+         ===================================================================== -->
+    <section id="voices" class="panel panel-crimson panel-overlap section" aria-labelledby="voices-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">07 · CONVERSATION CORNER</span>
+          <h2 id="voices-heading" class="section-title-anton">VOICES</h2>
+          <p class="section-subtitle">Overheard quotes and reflections from campus meetups.</p>
+        </div>
+
+        <div id="voices-grid" class="voices-grid"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         GALLERY (Cream Panel)
+         ===================================================================== -->
+    <section id="gallery" class="panel panel-cream panel-overlap section" aria-labelledby="gallery-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">08 · THE ARCHIVE</span>
+          <h2 id="gallery-heading" class="section-title-anton">GALLERY</h2>
+          <p class="section-subtitle">Click any frame to open the archive viewer.</p>
+        </div>
+
+        <div id="gallery-masonry" class="gallery-masonry"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TEAM (Teal Panel)
+         ===================================================================== -->
+    <section id="team" class="panel panel-teal panel-overlap section" aria-labelledby="team-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">09 · THE LIBRARIANS</span>
+          <h2 id="team-heading" class="section-title-anton">CORE TEAM</h2>
+          <p class="section-subtitle">Hover or tap any card to turn the page and read their favourite quote.</p>
+        </div>
+
+        <div id="team-grid" class="team-grid"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         ABOUT & FAQ (Cream Panel)
+         ===================================================================== -->
+    <section id="about" class="panel panel-cream panel-overlap section" aria-labelledby="about-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">10 · THE READING ROOM &amp; FAQ</span>
+          <h2 id="about-heading" class="section-title-anton">ABOUT &amp; FAQ</h2>
+          <p class="section-subtitle">Everything you need to know before your first chapter with us.</p>
+        </div>
+
+        <div class="about-grid">
+          <div class="about-narrative reveal-up">
+            <p class="lead-paragraph">
+              Born inside <strong>School of the Future, Techno India University, West Bengal</strong>, <strong>BOOKMARKED</strong> is a warm, judgment-free commons for readers of every kind.
+            </p>
+            <p>
+              Whether you devour 500-page sci-fi epics over a weekend, annotate poetry between lectures, or are picking up your first novel in years, there is a chair waiting for you here.
+            </p>
+
+            <blockquote class="epigraph-quote">
+              <p>“We read to know we are not alone — and we gather to discover how differently each of us heard the same story.”</p>
+              <footer>— BOOKMARKED Manifesto, Chapter I</footer>
+            </blockquote>
+          </div>
+
+          <div class="about-stats reveal-up">
+            <div class="stat-card">
+              <span class="stat-number" data-target="180" data-suffix="+">0</span>
+              <span class="stat-label">Active Readers</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-number" data-target="42" data-suffix="">0</span>
+              <span class="stat-label">Books Read Together</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-number" data-target="65" data-suffix="+">0</span>
+              <span class="stat-label">Meetings Held</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         JOIN (Cream Panel — Library Card)
+         ===================================================================== -->
+    <section id="join" class="panel panel-cream section" aria-labelledby="join-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">11 · THE LIBRARY CARD</span>
+          <h2 id="join-heading" class="section-title-anton">JOIN THE CLUB</h2>
+          <p class="section-subtitle">Open to all students of School of the Future &amp; Techno India University, West Bengal.</p>
+        </div>
+
+        <div class="library-card-wrapper reveal-up">
+          <form id="library-card-form" class="library-card" novalidate>
+            <div class="library-card-header">
+              <div>
+                <span class="card-issuer">SCHOOL OF THE FUTURE · TECHNO INDIA UNIVERSITY WB</span>
+                <h3 class="card-title">BOOKMARKED BORROWER’S CARD</h3>
+              </div>
+              <span class="card-serial">NO. TIU-BM-2026</span>
+            </div>
+
+            <div class="library-card-grid">
+              <div class="form-field">
+                <label for="member-name">Full Name <span aria-hidden="true">*</span></label>
+                <input type="text" id="member-name" name="name" required placeholder="e.g., Ananya Sen" autocomplete="name" />
+              </div>
+
+              <div class="form-field">
+                <label for="member-email">University Email <span aria-hidden="true">*</span></label>
+                <input type="email" id="member-email" name="email" required placeholder="e.g., ananya@technoindiauniversity.ac.in" autocomplete="email" />
+              </div>
+
+              <div class="form-field">
+                <label for="member-dept">Department / School <span aria-hidden="true">*</span></label>
+                <input type="text" id="member-dept" name="department" required placeholder="e.g., B.Tech CSE (School of the Future)" />
+              </div>
+
+              <div class="form-field">
+                <label for="member-year">Year of Study <span aria-hidden="true">*</span></label>
+                <select id="member-year" name="year" required>
+                  <option value="">Select year...</option>
+                  <option value="1st Year">1st Year</option>
+                  <option value="2nd Year">2nd Year</option>
+                  <option value="3rd Year">3rd Year</option>
+                  <option value="4th Year">4th Year</option>
+                  <option value="Postgraduate / Faculty">Postgraduate / Faculty</option>
+                </select>
+              </div>
+
+              <div class="form-field">
+                <label for="member-genre">Favourite Genre <span aria-hidden="true">*</span></label>
+                <select id="member-genre" name="genre" required>
+                  <option value="">Pick a shelf...</option>
+                  <option value="Horror">Horror</option>
+                  <option value="Sci-Fi">Sci-Fi</option>
+                  <option value="Romance">Romance</option>
+                  <option value="Thriller">Thriller</option>
+                  <option value="Literary">Literary</option>
+                  <option value="Fantasy">Fantasy</option>
+                  <option value="Poetry">Poetry</option>
+                  <option value="Indian Authors">Indian Authors</option>
+                  <option value="Classics">Classics</option>
+                </select>
+              </div>
+
+              <div class="form-field">
+                <label for="member-reading">What are you reading now?</label>
+                <input type="text" id="member-reading" name="currentRead" placeholder="e.g., The Shadow Lines by Amitav Ghosh" />
+              </div>
+            </div>
+
+            <div class="library-card-footer">
+              <p id="form-feedback" class="form-feedback" role="status" aria-live="polite"></p>
+              <button type="submit" class="btn btn-crimson">Stamp &amp; Submit Card</button>
+            </div>
+
+            <div id="approved-stamp" class="approved-stamp" aria-hidden="true">
+              <span>APPROVED</span>
+              <small>WELCOME TO THE CLUB</small>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer id="footer" class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="footer-wordmark">BOOKM<span class="ribbon-a-mini" aria-hidden="true">A</span>RKED</div>
+          <p class="footer-tagline">DIFFERENT READERS. SHARED STORIES.</p>
+          <p class="footer-motto">Good Books. Better People. Brighter Conversations.</p>
+        </div>
+
+        <div class="footer-links">
+          <h4>Connect</h4>
+          <ul>
+            <li><a href="mailto:bookmarked@technoindiauniversity.ac.in">bookmarked@technoindiauniversity.ac.in</a></li>
+            <li><a href="https://instagram.com" target="_blank" rel="noopener noreferrer">Instagram (@bookmarked.tiu)</a></li>
+            <li><a href="https://linkedin.com" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-actions">
+          <a href="#home" id="back-to-top" class="btn btn-cream-outline">↑ Return Book</a>
+          <button type="button" id="replay-intro-btn" class="replay-intro-btn">Replay intro</button>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 BOOKMARKED · School of the Future · Techno India Group · Techno India University, West Bengal.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       SHARED-ELEMENT BOOK DETAIL VIEW (Covers glides right, huge title left,
+       shrunk spine stack at edge, circular close, Esc, prev/next)
+       ===================================================================== -->
+  <div id="book-detail-overlay" class="book-detail-overlay" role="dialog" aria-modal="true" aria-labelledby="detail-title" hidden>
+    <div class="detail-backdrop"></div>
+    <div class="detail-container paper-grain">
+      <button type="button" id="detail-close-btn" class="detail-close-btn" aria-label="Close book detail">&times;</button>
+
+      <!-- Shrunk Spine Stack at Left Edge -->
+      <div id="detail-spine-stack" class="detail-spine-stack" aria-label="Other books on shelf"></div>
+
+      <!-- Main 2-Column Split: Huge Title Left, Gliding Cover Right -->
+      <div class="detail-split">
+        <div class="detail-info">
+          <div id="detail-tags" class="detail-tags"></div>
+          <h2 id="detail-title" class="detail-title">Book Title</h2>
+          <p id="detail-author" class="detail-author">by Author Name</p>
+          <div id="detail-rating" class="detail-rating">★ 4.9 / 5.0</div>
+
+          <div class="detail-review-card">
+            <span class="detail-review-label">CLUB REVIEW</span>
+            <p id="detail-review" class="detail-review-text"></p>
+            <p id="detail-recommender" class="detail-recommender"></p>
+          </div>
+
+          <div class="detail-nav-arrows">
+            <button type="button" id="detail-prev" class="carousel-btn" aria-label="Previous book">&larr;</button>
+            <button type="button" id="detail-next" class="carousel-btn" aria-label="Next book">&rarr;</button>
+          </div>
+        </div>
+
+        <div class="detail-cover-stage">
+          <div id="detail-cover-card" class="detail-cover-card">
+            <span id="detail-cover-genre" class="detail-cover-genre">Genre</span>
+            <h3 id="detail-cover-title" class="detail-cover-title">Book Title</h3>
+            <span id="detail-cover-author" class="detail-cover-author">Author</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GALLERY LIGHTBOX MODAL -->
+  <div id="lightbox-modal" class="modal-backdrop lightbox-backdrop" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption" hidden>
+    <div class="lightbox-content">
+      <button type="button" id="lightbox-close" class="modal-close-btn" aria-label="Close photo">&times;</button>
+      <button type="button" id="lightbox-prev" class="lightbox-nav" aria-label="Previous photo">&larr;</button>
+      <figure class="lightbox-figure">
+        <img id="lightbox-img" src="" alt="" />
+        <figcaption id="lightbox-caption"></figcaption>
+      </figure>
+      <button type="button" id="lightbox-next" class="lightbox-nav" aria-label="Next photo">&rarr;</button>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <script src="data.js" defer></script>
+  <script src="main.js" defer></script>
+</body>
+</html>
