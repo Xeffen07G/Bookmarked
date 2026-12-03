@@ -6,14 +6,16 @@
 
 'use strict';
 
-// PLACEHOLDER SOCIAL LINKS: Replace with your club's real URLs
-const CLUB_INSTAGRAM_URL = 'https://instagram.com/bookmarked.tiu.placeholder';
-const CLUB_LINKEDIN_URL = 'https://linkedin.com/company/bookmarked-tiu-placeholder';
+// CONTACT & SOCIAL LINKS: Replace with your club's real handles & phone
+const CLUB_INSTAGRAM_URL = 'https://www.instagram.com/bookmarked.tiu/';
+const CLUB_LINKEDIN_URL = 'https://www.linkedin.com/school/techno-india-university-west-bengal/';
+const CLUB_PHONE = '+91 98300 00000';
 
 window.BOOKMARKED_DATA = {
   social: {
     instagram: CLUB_INSTAGRAM_URL,
-    linkedin: CLUB_LINKEDIN_URL
+    linkedin: CLUB_LINKEDIN_URL,
+    phone: CLUB_PHONE
   },
   books: [
     {

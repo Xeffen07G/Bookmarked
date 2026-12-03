@@ -577,6 +577,11 @@ function initInteractiveShelf() {
     track.innerHTML = '';
     lastSpotlightId = '';
 
+    if (!activeBookList.length) {
+      track.innerHTML = `<div class="empty-state-box"><strong>No books in this shelf yet.</strong><p style="margin:6px 0 0;">Pick another genre or click All to browse every title.</p></div>`;
+      return;
+    }
+
     activeBookList.forEach((book, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -1020,6 +1025,10 @@ function initEventsBoard() {
   const renderEvents = (status) => {
     const list = EVENTS_DATA.filter((e) => e.status === status);
     board.innerHTML = '';
+    if (!list.length) {
+      board.innerHTML = `<div class="empty-state-box"><strong>No meetups scheduled here yet.</strong><p style="margin:6px 0 0;">Check back soon for upcoming chapters.</p></div>`;
+      return;
+    }
     list.forEach((evt) => {
       const card = document.createElement('article');
       card.className = 'pinned-card';
@@ -1209,8 +1218,11 @@ function initJoinForm() {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     feedback.textContent = '';
+    feedback.classList.remove('is-error', 'is-success');
+
     if (!form.checkValidity()) {
-      feedback.textContent = 'Please fill in all required fields marked with *.';
+      feedback.textContent = 'Please complete all required fields (*) with a valid email address.';
+      feedback.classList.add('is-error');
       form.reportValidity();
       return;
     }
@@ -1218,7 +1230,8 @@ function initJoinForm() {
     const result = await handleLibraryCardSubmit(data);
     if (result.ok) {
       SoundFX.playPageTurn();
-      feedback.textContent = `Welcome to BOOKMARKED, ${data.name}! Your library card is stamped.`;
+      feedback.textContent = `Success! Welcome to BOOKMARKED, ${data.name}. Your library card is stamped.`;
+      feedback.classList.add('is-success');
       if (typeof gsap !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         gsap.fromTo(stamp, { opacity: 0, scale: 2.6, rotation: -22 }, { opacity: 1, scale: 1, rotation: -12, duration: 0.45, ease: 'back.out(1.7)' });
       } else {
@@ -1320,8 +1333,13 @@ function initSocialLinks() {
   if (!social) return;
   const ig = document.getElementById('footer-instagram');
   const li = document.getElementById('footer-linkedin');
+  const phone = document.getElementById('footer-phone');
   if (ig && social.instagram) ig.href = social.instagram;
   if (li && social.linkedin) li.href = social.linkedin;
+  if (phone && social.phone) {
+    phone.href = `tel:${social.phone.replace(/[^+\d]/g, '')}`;
+    phone.textContent = social.phone;
+  }
 }
 
 function initCustomCursor() {

@@ -35,6 +35,7 @@
 html {
   scroll-behavior: smooth;
   font-size: 16px;
+  overflow-x: clip;
 }
 
 body {
@@ -44,7 +45,7 @@ body {
   font-family: var(--font-sans);
   font-size: 1.0625rem;
   line-height: 1.7;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -2471,6 +2472,44 @@ section[id] {
   font-size: 0.92rem;
   font-weight: 700;
   color: var(--crimson);
+}
+
+.form-feedback.is-error {
+  color: var(--crimson);
+  background: rgba(196, 22, 28, 0.08);
+  padding: 6px 12px;
+  border-radius: 8px;
+}
+
+.form-feedback.is-success {
+  color: var(--teal);
+  background: rgba(11, 60, 73, 0.1);
+  padding: 6px 12px;
+  border-radius: 8px;
+}
+
+.empty-state-box {
+  padding: 2rem;
+  text-align: center;
+  border: var(--border-soft);
+  border-radius: var(--radius-card);
+  background: var(--cream);
+  color: var(--ink);
+  margin: 1rem auto;
+  max-width: 460px;
+}
+
+.breadcrumb-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.breadcrumb-nav a {
+  color: var(--crimson);
+  text-decoration: none;
 }
 
 .approved-stamp {
