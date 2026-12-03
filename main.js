@@ -261,7 +261,6 @@ function initIntroAnimation() {
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isCoarse = window.matchMedia('(pointer: coarse)').matches;
-  const alreadySeen = sessionStorage.getItem('bookmarked_intro_seen') === 'true';
 
   let floatTween = null;
   let autoOpenTimer = null;
@@ -276,7 +275,6 @@ function initIntroAnimation() {
       gsap.set(mainEl, { clearProps: 'clipPath,visibility' });
     }
     if (header) gsap.set(header, { clearProps: 'transform,opacity,visibility' });
-    sessionStorage.setItem('bookmarked_intro_seen', 'true');
     if (window.ScrollTrigger) ScrollTrigger.refresh();
   };
 
@@ -438,12 +436,7 @@ function initIntroAnimation() {
     });
   }
 
-  if (alreadySeen) {
-    overlay.hidden = true;
-    document.body.classList.remove('intro-locked');
-  } else {
-    startIntro();
-  }
+  startIntro();
 }
 
 /* -------------------------------------------------------------------------
