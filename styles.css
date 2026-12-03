@@ -324,37 +324,6 @@ section[id] {
   display: none;
 }
 
-.intro-black-fade {
-  position: absolute;
-  inset: 0;
-  background: #0F0D0B;
-  z-index: 2005;
-  pointer-events: none;
-}
-
-.intro-vignette {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at center, transparent 40%, rgba(20, 20, 20, 0.14) 100%);
-  z-index: 2003;
-  pointer-events: none;
-}
-
-.intro-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  z-index: 2002;
-  cursor: pointer;
-}
-
-.intro-css-fallback {
-  position: relative;
-  z-index: 2004;
-}
-
 .skip-intro-btn {
   position: absolute;
   bottom: 24px;
@@ -665,35 +634,30 @@ section[id] {
 }
 
 .intro-prompt {
-  position: absolute;
-  bottom: 84px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 2018;
+  margin-top: 2.8rem;
   display: inline-flex;
-  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.26em;
+  gap: 10px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--ink);
-  pointer-events: none;
 }
 
-.pulsing-line {
-  display: block;
-  width: 44px;
-  height: 2px;
+.pulsing-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
   background: var(--crimson);
-  transform-origin: center;
-  animation: pulseLine 1.8s ease-in-out infinite;
+  border: 2px solid var(--ink);
+  animation: pulseDot 1.6s ease-out infinite;
 }
 
-@keyframes pulseLine {
-  0%, 100% { transform: scaleX(0.55); opacity: 0.45; }
-  50% { transform: scaleX(1.15); opacity: 1; }
+@keyframes pulseDot {
+  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(215, 25, 31, 0.55); }
+  70% { transform: scale(1.12); box-shadow: 0 0 0 10px rgba(215, 25, 31, 0); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(215, 25, 31, 0); }
 }
 
 #main-content.portal-revealing {

@@ -37,16 +37,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="styles.css" />
-
-  <!-- Three.js 0.160.0 Pinned Import Map -->
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
-      }
-    }
-  </script>
 </head>
 <body class="paper-grain">
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -69,63 +59,65 @@
   </aside>
 
   <!-- =====================================================================
-       1) INTRO: THREE.JS 3D BOOK OPENS (CSS 3D Fallback if WebGL unavailable)
+       1) INTRO: THE BOOK OPENS (Cream background, nothing else visible)
        ===================================================================== -->
   <div id="intro-overlay" class="intro-overlay paper-grain" role="dialog" aria-modal="true" aria-label="Welcome to Bookmarked">
-    <div id="intro-black-fade" class="intro-black-fade" aria-hidden="true"></div>
-    <div class="intro-vignette" aria-hidden="true"></div>
-    <canvas id="intro-canvas" class="intro-canvas" aria-hidden="true"></canvas>
+    <div id="intro-book-wrapper" class="intro-book-wrapper" tabindex="0" role="button" aria-label="Tap to open the Bookmarked hardback book">
+      <div id="intro-book" class="intro-book">
+        <div class="book-ground-shadow" aria-hidden="true"></div>
+        <div class="book-back-board"></div>
+        <div class="book-page-block-right" aria-hidden="true"></div>
+        <div class="book-page-block-bottom" aria-hidden="true"></div>
+        <div id="intro-bottom-ribbon" class="book-bottom-ribbon" aria-hidden="true"></div>
 
-    <!-- CSS 3D Fallback (shown ONLY if WebGL is unavailable) -->
-    <div id="intro-css-fallback" class="intro-css-fallback" hidden>
-      <div id="intro-book-wrapper" class="intro-book-wrapper" tabindex="0" role="button" aria-label="Tap to open the Bookmarked hardback book">
-        <div id="intro-book" class="intro-book">
-          <div class="book-ground-shadow" aria-hidden="true"></div>
-          <div class="book-back-board"></div>
-          <div class="book-page-block-right" aria-hidden="true"></div>
-          <div class="book-page-block-bottom" aria-hidden="true"></div>
-          <div id="intro-bottom-ribbon" class="book-bottom-ribbon" aria-hidden="true"></div>
-          <div id="intro-base-page" class="book-base-page paper-grain">
-            <div class="page-frame" aria-hidden="true"></div>
-            <span class="page-chapter">CHAPTER I</span>
-            <p class="page-epigraph">“Different Readers.<br/>Shared Stories.”</p>
-            <span class="page-folio">TIU · WEST BENGAL</span>
-            <div id="intro-ribbon" class="intro-ribbon" aria-hidden="true">
-              <div class="intro-ribbon-tail"></div>
-            </div>
-            <svg id="intro-sparkle" class="intro-sparkle" viewBox="0 0 48 48" width="36" height="36" aria-hidden="true">
-              <path d="M24 4 L27 19 L42 22 L27 25 L24 40 L21 25 L6 22 L21 19 Z" fill="#F2B544" stroke="#141414" stroke-width="2.5" stroke-linejoin="round"/>
-            </svg>
+        <!-- Settled Right-Hand Page -->
+        <div id="intro-base-page" class="book-base-page paper-grain">
+          <div class="page-frame" aria-hidden="true"></div>
+          <span class="page-chapter">CHAPTER I</span>
+          <p class="page-epigraph">“Different Readers.<br/>Shared Stories.”</p>
+          <span class="page-folio">TIU · WEST BENGAL</span>
+
+          <div id="intro-ribbon" class="intro-ribbon" aria-hidden="true">
+            <div class="intro-ribbon-tail"></div>
           </div>
-          <div id="intro-page-3" class="book-flip-page paper-grain"></div>
-          <div id="intro-page-2" class="book-flip-page paper-grain"></div>
-          <div id="intro-page-1" class="book-flip-page paper-grain"></div>
-          <div class="book-spine" aria-hidden="true"><span>BOOKMARKED</span></div>
-          <div id="intro-cover-assembly" class="book-cover-assembly">
-            <div class="book-front-cover">
-              <div class="cover-border">
-                <span class="cover-kicker">SCHOOL OF THE FUTURE · TIU WB</span>
-                <h2 class="cover-title">BOOKMARKED</h2>
-                <div class="cover-ribbon-emblem" aria-hidden="true">
-                  <svg viewBox="0 0 40 56" width="38" height="52">
-                    <path d="M4 2h32v50l-16-11L4 52V2z" fill="#F2B544" stroke="#141414" stroke-width="2.5"/>
-                  </svg>
-                </div>
-                <p class="cover-tagline">DIFFERENT READERS.<br/>SHARED STORIES.</p>
+
+          <svg id="intro-sparkle" class="intro-sparkle" viewBox="0 0 48 48" width="36" height="36" aria-hidden="true">
+            <path d="M24 4 L27 19 L42 22 L27 25 L24 40 L21 25 L6 22 L21 19 Z" fill="#FFB627" stroke="#141414" stroke-width="2.5" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <div id="intro-page-3" class="book-flip-page paper-grain"></div>
+        <div id="intro-page-2" class="book-flip-page paper-grain"></div>
+        <div id="intro-page-1" class="book-flip-page paper-grain"></div>
+
+        <div class="book-spine" aria-hidden="true">
+          <span>BOOKMARKED</span>
+        </div>
+
+        <div id="intro-cover-assembly" class="book-cover-assembly">
+          <div class="book-front-cover">
+            <div class="cover-border">
+              <span class="cover-kicker">SCHOOL OF THE FUTURE · TIU WB</span>
+              <h2 class="cover-title">BOOKMARKED</h2>
+              <div class="cover-ribbon-emblem" aria-hidden="true">
+                <svg viewBox="0 0 40 56" width="38" height="52">
+                  <path d="M4 2h32v50l-16-11L4 52V2z" fill="#FFB627" stroke="#141414" stroke-width="2.5"/>
+                </svg>
               </div>
+              <p class="cover-tagline">DIFFERENT READERS.<br/>SHARED STORIES.</p>
             </div>
-            <div class="book-inside-cover" aria-hidden="true">
-              <div class="endpaper-pattern"></div>
-            </div>
+          </div>
+          <div class="book-inside-cover" aria-hidden="true">
+            <div class="endpaper-pattern"></div>
           </div>
         </div>
       </div>
     </div>
 
-    <div id="intro-prompt" class="intro-prompt">
-      <span>Tap to open</span>
-      <span class="pulsing-line" aria-hidden="true"></span>
-    </div>
+    <p id="intro-prompt" class="intro-prompt">
+      <span class="pulsing-dot" aria-hidden="true"></span>
+      Tap to open
+    </p>
 
     <button type="button" id="skip-intro-btn" class="skip-intro-btn">
       Skip intro &rarr;
@@ -768,7 +760,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
   <script src="data.js" defer></script>
-  <script type="module" src="intro-three.js"></script>
   <script src="main.js" defer></script>
 </body>
 </html>

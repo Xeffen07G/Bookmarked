@@ -241,14 +241,6 @@ const SoundFX = {
    3. INTRO ANIMATION (3D Book -> Plain Endpaper -> Pages -> Ribbon Portal)
    ------------------------------------------------------------------------- */
 function initIntroAnimation() {
-  // If Three.js 3D book intro initialized cleanly, let it handle the intro
-  if (window.__THREE_INTRO_ACTIVE__) return;
-
-  const cssFallback = document.getElementById('intro-css-fallback');
-  const blackFade = document.getElementById('intro-black-fade');
-  if (cssFallback) cssFallback.hidden = false;
-  if (blackFade) blackFade.style.display = 'none';
-
   const overlay = document.getElementById('intro-overlay');
   const header = document.getElementById('site-header');
   const mainEl = document.getElementById('main-content');
