@@ -1194,11 +1194,22 @@ section[id] {
   box-shadow: 0 10px 0 rgba(20, 20, 20, 0.12);
 }
 
+.panel-teal .shelf-ink-plank {
+  background: var(--ink);
+  border-top: 2px solid var(--marigold);
+}
+
 .shelf-spotlight {
   margin-top: 2.25rem;
   text-align: center;
-  max-width: 640px;
+  max-width: 600px;
   margin-inline: auto;
+  background: var(--cream);
+  color: var(--ink);
+  border: var(--border-ink);
+  box-shadow: var(--shadow-soft);
+  border-radius: var(--radius-card);
+  padding: 1.5rem 2rem;
   transition: opacity 0.22s ease;
 }
 
@@ -1343,6 +1354,7 @@ section[id] {
 .ticker-track {
   display: flex;
   width: max-content;
+  white-space: nowrap;
   font-family: var(--font-sans);
   font-size: 0.85rem;
   font-weight: 800;
