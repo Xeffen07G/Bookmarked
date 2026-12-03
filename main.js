@@ -458,8 +458,8 @@ function initHeroInteractive() {
 
   if (typeof gsap !== 'undefined') {
     gsap.to(stage, {
-      y: -8,
-      duration: 2.6,
+      y: -4,
+      duration: 3.0,
       yoyo: true,
       repeat: -1,
       ease: 'sine.inOut'
@@ -799,28 +799,20 @@ function initHowItWorks() {
   const cards = document.querySelectorAll('.how-card');
   if (!cards.length) return;
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (prefersReduced || typeof gsap === 'undefined') return;
+  if (prefersReduced || typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
 
-  if (typeof ScrollTrigger !== 'undefined') {
-    gsap.from(cards, {
-      y: 45,
-      opacity: 0,
-      stagger: 0.1,
-      duration: 0.7,
-      ease: 'power3.out',
-      clearProps: 'opacity',
-      scrollTrigger: {
-        trigger: '.how-cards-fan',
-        start: 'top 82%',
-        once: true
-      }
-    });
-  }
-
-  cards.forEach((card) => {
-    card.addEventListener('mouseenter', () => {
-      gsap.fromTo(card, { rotation: -2 }, { rotation: 2, duration: 0.12, yoyo: true, repeat: 3, ease: 'sine.inOut' });
-    });
+  gsap.from(cards, {
+    y: 24,
+    opacity: 0,
+    stagger: 0.1,
+    duration: 0.9,
+    ease: 'power2.out',
+    clearProps: 'transform,opacity',
+    scrollTrigger: {
+      trigger: '.how-cards-fan',
+      start: 'top 84%',
+      once: true
+    }
   });
 }
 
@@ -1311,20 +1303,25 @@ function initScrollAnimations() {
 
   if (prefersReduced || typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
 
-  gsap.to('.float-bubble-1', { y: -12, duration: 2.1, yoyo: true, repeat: -1, ease: 'sine.inOut' });
-  gsap.to('.float-bubble-2', { y: -16, duration: 2.9, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: 0.4 });
-  gsap.to('.float-bubble-3', { y: -10, duration: 2.5, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: 0.8 });
-
   gsap.utils.toArray('.reveal-up').forEach((el) => {
     gsap.from(el, {
-      y: 30,
+      y: 24,
       opacity: 0,
-      duration: 0.75,
+      duration: 0.9,
       ease: 'power2.out',
       clearProps: 'transform,opacity',
       scrollTrigger: { trigger: el, start: 'top 86%', once: true }
     });
   });
+}
+
+function initSocialLinks() {
+  const social = window.BOOKMARKED_DATA && window.BOOKMARKED_DATA.social;
+  if (!social) return;
+  const ig = document.getElementById('footer-instagram');
+  const li = document.getElementById('footer-linkedin');
+  if (ig && social.instagram) ig.href = social.instagram;
+  if (li && social.linkedin) li.href = social.linkedin;
 }
 
 function initCustomCursor() {
@@ -1368,5 +1365,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initJoinForm();
   initNavigationAndProgress();
   initScrollAnimations();
+  initSocialLinks();
   initCustomCursor();
 });

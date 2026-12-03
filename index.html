@@ -111,7 +111,7 @@
         <li><a href="#picks" class="nav-link">Picks</a></li>
         <li><a href="#shelves" class="nav-link">Shelf</a></li>
         <li><a href="#events" class="nav-link">Events</a></li>
-        <li><a href="#currently-reading" class="nav-link">Winners</a></li>
+        <li><a href="#currently-reading" class="nav-link">Reading</a></li>
         <li><a href="#about" class="nav-link">FAQ</a></li>
         <li><a href="#join" class="nav-link nav-link-cta">Join</a></li>
       </ul>
@@ -174,12 +174,12 @@
 
             <div class="hero-ctas-wrap">
               <div class="hero-ctas">
-                <a href="#join" class="btn btn-marigold">Join the Club</a>
+                <a href="#join" class="btn btn-marigold btn-hero-join">Join the Club</a>
                 <a href="#shelves" class="btn btn-cream-outline">Explore the shelf</a>
               </div>
               <div class="hero-margin-note" aria-hidden="true">
                 <svg viewBox="0 0 44 28" width="40" height="24">
-                  <path d="M40 6 C26 2, 12 10, 6 22 M6 22 L4 13 M6 22 L14 20" fill="none" stroke="#FFB627" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M40 6 C26 2, 12 10, 6 22 M6 22 L4 13 M6 22 L14 20" fill="none" stroke="#F2B544" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
                 <span>free for every student!</span>
               </div>
@@ -187,22 +187,18 @@
           </div>
 
           <div class="hero-visual">
-            <!-- 3 Floating Marigold & Cream Speech Bubbles -->
-            <div class="speech-bubble bubble-marigold float-bubble-1" aria-hidden="true">• • •</div>
-            <div class="speech-bubble bubble-cream float-bubble-2" aria-hidden="true">• • •</div>
-            <div class="speech-bubble bubble-marigold bubble-3 float-bubble-3" aria-hidden="true">“ ”</div>
+            <!-- 3 Quiet Speech Bubbles -->
+            <div class="speech-bubble bubble-marigold" aria-hidden="true">• • •</div>
+            <div class="speech-bubble bubble-cream" aria-hidden="true">• • •</div>
+            <div class="speech-bubble bubble-marigold bubble-3" aria-hidden="true">“ ”</div>
 
-            <!-- Small floating books & sparks that drift with cursor -->
-            <svg class="hero-float-decor decor-1" data-depth="24" viewBox="0 0 44 44" width="42" height="42" aria-hidden="true">
-              <path d="M22 4 L25 18 L39 21 L25 24 L22 38 L19 24 L5 21 L19 18 Z" fill="#FFB627" stroke="#141414" stroke-width="2.5"/>
+            <!-- Small floating spark & book doodles (hero only) -->
+            <svg class="hero-float-decor decor-1" data-depth="14" viewBox="0 0 44 44" width="34" height="34" aria-hidden="true">
+              <path d="M22 4 L25 18 L39 21 L25 24 L22 38 L19 24 L5 21 L19 18 Z" fill="#F2B544" stroke="#141414" stroke-width="2"/>
             </svg>
-            <svg class="hero-float-decor decor-2" data-depth="18" viewBox="0 0 54 44" width="50" height="40" aria-hidden="true">
-              <rect x="4" y="6" width="46" height="32" rx="6" fill="#F6F1E7" stroke="#141414" stroke-width="3"/>
-              <line x1="27" y1="6" x2="27" y2="38" stroke="#141414" stroke-width="2.5"/>
-              <path d="M35 6h8v18l-4-3-4 3z" fill="#FFB627" stroke="#141414" stroke-width="2"/>
-            </svg>
-            <svg class="hero-float-decor decor-3" data-depth="28" viewBox="0 0 40 40" width="32" height="32" aria-hidden="true">
-              <circle cx="20" cy="20" r="9" fill="#F6F1E7" stroke="#141414" stroke-width="3"/>
+            <svg class="hero-float-decor decor-2" data-depth="12" viewBox="0 0 54 44" width="42" height="34" aria-hidden="true">
+              <rect x="4" y="6" width="46" height="32" rx="6" fill="#F6F1E7" stroke="#141414" stroke-width="2"/>
+              <line x1="27" y1="6" x2="27" y2="38" stroke="#141414" stroke-width="2"/>
             </svg>
 
             <!-- 1.6x Larger Illustrated Book Stack overlapping the bottom curve -->
@@ -253,75 +249,21 @@
     </section>
 
     <!-- =====================================================================
-         1) INTERACTIVE LIBRARY SHELF (Merged Single Shelf on Cream Panel)
+         HOW IT WORKS (Cream Panel, 3 Cream Cards + 1 Crimson Accent Card)
          ===================================================================== -->
-    <section id="shelves" class="panel panel-cream section shelf-section" aria-labelledby="shelf-heading">
-      <div class="container">
-        <div class="section-header section-header-row">
-          <div>
-            <span class="section-tag">01 · INTERACTIVE LIBRARY SHELF</span>
-            <h2 id="shelf-heading" class="section-title-anton">BROWSE THE SHELF</h2>
-            <p class="section-subtitle">Scroll, drag, swipe, or use arrow keys. The centred book pops into 3D—click to open.</p>
-          </div>
-          <div class="carousel-controls">
-            <button type="button" id="shelf-prev" class="carousel-btn" aria-label="Previous book on shelf">&larr;</button>
-            <button type="button" id="shelf-next" class="carousel-btn" aria-label="Next book on shelf">&rarr;</button>
-          </div>
-        </div>
-
-        <!-- Genre Filter Chips -->
-        <div class="genre-tabs" role="tablist" aria-label="Filter shelf by genre">
-          <button type="button" class="genre-tab active" role="tab" aria-selected="true" data-genre="All">All (32)</button>
-          <button type="button" class="genre-tab" role="tab" aria-selected="false" data-genre="Horror">Horror</button>
-          <button type="button" class="genre-tab" role="tab" aria-selected="false" data-genre="Sci-Fi">Sci-Fi</button>
-          <button type="button" class="genre-tab" role="tab" aria-selected="false" data-genre="Romance">Romance</button>
-          <button type="button" class="genre-tab" role="tab" aria-selected="false" data-genre="Thriller">Thriller</button>
-          <button type="button" class="genre-tab" role="tab" aria-selected="false" data-genre="Literary">Literary</button>
-          <button type="button" class="genre-tab" role="tab" aria-selected="false" data-genre="Fantasy">Fantasy</button>
-          <button type="button" class="genre-tab" role="tab" aria-selected="false" data-genre="Poetry">Poetry</button>
-          <button type="button" class="genre-tab" role="tab" aria-selected="false" data-genre="Indian Authors">Indian Authors</button>
-          <button type="button" class="genre-tab" role="tab" aria-selected="false" data-genre="Classics">Classics</button>
-        </div>
-      </div>
-
-      <!-- One Long Interactive Shelf -->
-      <div id="library-shelf-viewport" class="library-shelf-viewport" tabindex="0" aria-label="Interactive horizontal bookshelf">
-        <div id="library-shelf-track" class="library-shelf-track">
-          <!-- 32 3D book spines rendered immediately on load from data.js -->
-        </div>
-      </div>
-      <div class="shelf-ink-plank" aria-hidden="true"></div>
-
-      <!-- Centred Book Spotlight Readout (Crossfades as you scrub) -->
-      <div class="container">
-        <div id="shelf-spotlight" class="shelf-spotlight" aria-live="polite">
-          <div class="spotlight-meta">
-            <span id="spot-genre" class="spot-badge">Genre</span>
-            <span id="spot-rating" class="spot-rating">★ 4.9</span>
-          </div>
-          <h3 id="spot-title" class="spot-title">The Shadow Lines</h3>
-          <p id="spot-author" class="spot-author">by Amitav Ghosh</p>
-          <p id="spot-recommender" class="spot-recommender">Recommended by Ananya Sen</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- =====================================================================
-         4) HOW IT WORKS (Marigold Panel, 4 Tilted Fanned Step Cards)
-         ===================================================================== -->
-    <section id="how-it-works" class="panel panel-marigold panel-overlap section" aria-labelledby="how-heading">
+    <section id="how-it-works" class="panel panel-cream section" aria-labelledby="how-heading">
       <div class="container">
         <div class="section-header">
-          <span class="section-tag">02 · HOW IT WORKS</span>
-          <h2 id="how-heading" class="section-title-anton">FOUR EASY CHAPTERS</h2>
+          <span class="section-tag">How It Works</span>
+          <h2 id="how-heading" class="section-title">Four Easy Chapters</h2>
           <p class="section-subtitle">No reading pressure, no pop quizzes—just good stories and campus company.</p>
         </div>
 
         <div class="how-cards-fan">
-          <article class="how-card how-card-cream" data-tilt="-5">
+          <article class="how-card how-card-cream">
             <div class="how-card-top">
               <span class="how-step-num">01</span>
-              <svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">
+              <svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
                 <circle cx="21" cy="21" r="12"/>
                 <line x1="30" y1="30" x2="42" y2="42"/>
               </svg>
@@ -331,10 +273,10 @@
             <span class="how-note">start anywhere!</span>
           </article>
 
-          <article class="how-card how-card-crimson" data-tilt="3">
+          <article class="how-card how-card-crimson">
             <div class="how-card-top">
               <span class="how-step-num">02</span>
-              <svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="8" y="10" width="32" height="28" rx="4"/>
                 <polyline points="16 24 22 30 34 18"/>
               </svg>
@@ -344,10 +286,10 @@
             <span class="how-note">every voice counts</span>
           </article>
 
-          <article class="how-card how-card-teal" data-tilt="-3">
+          <article class="how-card how-card-cream">
             <div class="how-card-top">
               <span class="how-step-num">03</span>
-              <svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M6 12h16a4 4 0 0 1 4 4v22a4 4 0 0 0-4-4H6z"/>
                 <path d="M42 12H26a4 4 0 0 0-4 4v22a4 4 0 0 1 4-4h16z"/>
               </svg>
@@ -357,10 +299,10 @@
             <span class="how-note">zero stress</span>
           </article>
 
-          <article class="how-card how-card-ink" data-tilt="5">
+          <article class="how-card how-card-cream">
             <div class="how-card-top">
               <span class="how-step-num">04</span>
-              <svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M8 10h32v22H18l-10 8V10z"/>
                 <circle cx="18" cy="21" r="1.5" fill="currentColor"/>
                 <circle cx="24" cy="21" r="1.5" fill="currentColor"/>
@@ -376,27 +318,76 @@
     </section>
 
     <!-- =====================================================================
-         DIAGONAL SCROLLING TICKER BAND
+         INTERACTIVE LIBRARY SHELF (Teal Panel — Calm Contrast)
+         ===================================================================== -->
+    <section id="shelves" class="panel panel-teal panel-overlap section shelf-section" aria-labelledby="shelf-heading">
+      <div class="container">
+        <div class="section-header section-header-row">
+          <div>
+            <span class="section-tag">Interactive Library Shelf</span>
+            <h2 id="shelf-heading" class="section-title">Browse the Shelf</h2>
+            <p class="section-subtitle">Scroll, drag, swipe, or use arrow keys. The centred book pops into 3D—click to open.</p>
+          </div>
+          <div class="carousel-controls">
+            <button type="button" id="shelf-prev" class="carousel-btn" aria-label="Previous book on shelf">&larr;</button>
+            <button type="button" id="shelf-next" class="carousel-btn" aria-label="Next book on shelf">&rarr;</button>
+          </div>
+        </div>
+
+        <div class="genre-tabs" role="tablist" aria-label="Filter shelf by genre">
+          <button type="button" class="genre-tab active" role="tab" aria-selected="true" data-genre="All">All (32)</button>
+          <button type="button" class="genre-tab" role="tab" aria-selected="false" data-genre="Horror">Horror</button>
+          <button type="button" class="genre-tab" role="tab" aria-selected="false" data-genre="Sci-Fi">Sci-Fi</button>
+          <button type="button" class="genre-tab" role="tab" aria-selected="false" data-genre="Romance">Romance</button>
+          <button type="button" class="genre-tab" role="tab" aria-selected="false" data-genre="Thriller">Thriller</button>
+          <button type="button" class="genre-tab" role="tab" aria-selected="false" data-genre="Literary">Literary</button>
+          <button type="button" class="genre-tab" role="tab" aria-selected="false" data-genre="Fantasy">Fantasy</button>
+          <button type="button" class="genre-tab" role="tab" aria-selected="false" data-genre="Poetry">Poetry</button>
+          <button type="button" class="genre-tab" role="tab" aria-selected="false" data-genre="Indian Authors">Indian Authors</button>
+          <button type="button" class="genre-tab" role="tab" aria-selected="false" data-genre="Classics">Classics</button>
+        </div>
+      </div>
+
+      <div id="library-shelf-viewport" class="library-shelf-viewport" tabindex="0" aria-label="Interactive horizontal bookshelf">
+        <div id="library-shelf-track" class="library-shelf-track"></div>
+      </div>
+      <div class="shelf-ink-plank" aria-hidden="true"></div>
+
+      <div class="container">
+        <div id="shelf-spotlight" class="shelf-spotlight" aria-live="polite">
+          <div class="spotlight-meta">
+            <span id="spot-genre" class="spot-badge">Genre</span>
+            <span id="spot-rating" class="spot-rating">★ 4.9</span>
+          </div>
+          <h3 id="spot-title" class="spot-title">The Shadow Lines</h3>
+          <p id="spot-author" class="spot-author">by Amitav Ghosh</p>
+          <p id="spot-recommender" class="spot-recommender">Recommended by Ananya Sen</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         THIN CREAM TICKER BAND (40px, Crimson Divider)
          ===================================================================== -->
     <div class="ticker-band-wrap" aria-hidden="true">
       <div class="ticker-band">
         <div class="ticker-track">
-          <span>NEXT MEETUP: DEC 20 * BRING A BOOK * BRING A FRIEND *&nbsp;</span>
-          <span>NEXT MEETUP: DEC 20 * BRING A BOOK * BRING A FRIEND *&nbsp;</span>
-          <span>NEXT MEETUP: DEC 20 * BRING A BOOK * BRING A FRIEND *&nbsp;</span>
-          <span>NEXT MEETUP: DEC 20 * BRING A BOOK * BRING A FRIEND *&nbsp;</span>
+          <span>NEXT MEETUP: DEC 20 &bull; BRING A BOOK &bull; BRING A FRIEND &bull;&nbsp;</span>
+          <span>NEXT MEETUP: DEC 20 &bull; BRING A BOOK &bull; BRING A FRIEND &bull;&nbsp;</span>
+          <span>NEXT MEETUP: DEC 20 &bull; BRING A BOOK &bull; BRING A FRIEND &bull;&nbsp;</span>
+          <span>NEXT MEETUP: DEC 20 &bull; BRING A BOOK &bull; BRING A FRIEND &bull;&nbsp;</span>
         </div>
       </div>
     </div>
 
     <!-- =====================================================================
-         5) GENRE SECTION (Crimson Panel, Giant Anton Words + Floating Covers)
+         GENRE SECTION (Cream Panel)
          ===================================================================== -->
-    <section id="genres" class="panel panel-crimson panel-overlap section genre-showcase-section" aria-labelledby="genres-heading">
+    <section id="genres" class="panel panel-cream section genre-showcase-section" aria-labelledby="genres-heading">
       <div class="container genre-showcase-container">
         <div class="section-header">
-          <span class="section-tag">03 · EVERY AISLE</span>
-          <h2 id="genres-heading" class="sr-only">Browse by Genre</h2>
+          <span class="section-tag">Every Aisle</span>
+          <h2 id="genres-heading" class="section-title">Explore by Genre</h2>
         </div>
 
         <div id="genre-words-list" class="genre-words-list">
@@ -411,7 +402,6 @@
           <button type="button" class="genre-word-item" data-genre="Classics">Classics</button>
         </div>
 
-        <!-- 3 Floating Covers Container -->
         <div id="genre-floating-covers" class="genre-floating-covers" aria-hidden="true"></div>
       </div>
     </section>
@@ -419,12 +409,12 @@
     <!-- =====================================================================
          READERS' PICKS (Cream Panel)
          ===================================================================== -->
-    <section id="picks" class="panel panel-cream panel-overlap section" aria-labelledby="picks-heading">
+    <section id="picks" class="panel panel-cream section" aria-labelledby="picks-heading">
       <div class="container">
         <div class="section-header section-header-row">
           <div>
-            <span class="section-tag">04 · RECOMMENDATION WALL</span>
-            <h2 id="picks-heading" class="section-title-anton">READERS’ PICKS</h2>
+            <span class="section-tag">Recommendation Wall</span>
+            <h2 id="picks-heading" class="section-title">Readers’ Picks</h2>
             <p class="section-subtitle">Handwritten notes from members across School of the Future.</p>
           </div>
           <div class="carousel-controls">
@@ -438,26 +428,26 @@
     </section>
 
     <!-- =====================================================================
-         "WANT TO JOIN THE CLUB?" BAND (Between Picks and Events)
+         "WANT TO JOIN THE CLUB?" BAND (Crimson Accent Band)
          ===================================================================== -->
-    <section class="panel panel-teal panel-overlap join-cta-band" aria-label="Join the Club Call to Action">
+    <section class="panel panel-crimson panel-overlap join-cta-band" aria-label="Join the Club Call to Action">
       <div class="container join-cta-inner">
         <div>
           <span class="join-cta-note">open to all TIU students</span>
-          <h2 class="join-cta-title">WANT TO JOIN THE CLUB?</h2>
+          <h2 class="join-cta-title">Want to join the Club?</h2>
         </div>
         <a href="#join" class="btn btn-marigold">Claim Your Library Card &rarr;</a>
       </div>
     </section>
 
     <!-- =====================================================================
-         EVENTS (Marigold Panel)
+         EVENTS (Cream Panel, 1 Accent Card)
          ===================================================================== -->
-    <section id="events" class="panel panel-marigold panel-overlap section" aria-labelledby="events-heading">
+    <section id="events" class="panel panel-cream panel-overlap section" aria-labelledby="events-heading">
       <div class="container">
         <div class="section-header">
-          <span class="section-tag">05 · THE NOTICE BOARD</span>
-          <h2 id="events-heading" class="section-title-anton">MEETUPS &amp; EVENTS</h2>
+          <span class="section-tag">The Notice Board</span>
+          <h2 id="events-heading" class="section-title">Meetups &amp; Events</h2>
           <p class="section-subtitle">Pin these dates to your calendar—bring a book, a friend, or just your thoughts.</p>
         </div>
 
@@ -471,13 +461,13 @@
     </section>
 
     <!-- =====================================================================
-         CURRENTLY READING / WINNERS (Cream Panel)
+         CURRENTLY READING (Cream Panel)
          ===================================================================== -->
-    <section id="currently-reading" class="panel panel-cream panel-overlap section" aria-labelledby="desk-heading">
+    <section id="currently-reading" class="panel panel-cream section" aria-labelledby="desk-heading">
       <div class="container">
         <div class="section-header">
-          <span class="section-tag">06 · MONTHLY SPOTLIGHT &amp; WINNERS</span>
-          <h2 id="desk-heading" class="section-title-anton">CURRENTLY READING</h2>
+          <span class="section-tag">Monthly Spotlight</span>
+          <h2 id="desk-heading" class="section-title">Currently Reading</h2>
           <p class="section-subtitle">This month’s winning club vote on the reading desk.</p>
         </div>
 
@@ -486,13 +476,13 @@
     </section>
 
     <!-- =====================================================================
-         VOICES (Crimson Panel)
+         VOICES (Cream Panel)
          ===================================================================== -->
-    <section id="voices" class="panel panel-crimson panel-overlap section" aria-labelledby="voices-heading">
+    <section id="voices" class="panel panel-cream section" aria-labelledby="voices-heading">
       <div class="container">
         <div class="section-header">
-          <span class="section-tag">07 · CONVERSATION CORNER</span>
-          <h2 id="voices-heading" class="section-title-anton">VOICES</h2>
+          <span class="section-tag">Conversation Corner</span>
+          <h2 id="voices-heading" class="section-title">Voices</h2>
           <p class="section-subtitle">Overheard quotes and reflections from campus meetups.</p>
         </div>
 
@@ -503,11 +493,11 @@
     <!-- =====================================================================
          GALLERY (Cream Panel)
          ===================================================================== -->
-    <section id="gallery" class="panel panel-cream panel-overlap section" aria-labelledby="gallery-heading">
+    <section id="gallery" class="panel panel-cream section" aria-labelledby="gallery-heading">
       <div class="container">
         <div class="section-header">
-          <span class="section-tag">08 · THE ARCHIVE</span>
-          <h2 id="gallery-heading" class="section-title-anton">GALLERY</h2>
+          <span class="section-tag">The Archive</span>
+          <h2 id="gallery-heading" class="section-title">Gallery</h2>
           <p class="section-subtitle">Click any frame to open the archive viewer.</p>
         </div>
 
@@ -516,13 +506,13 @@
     </section>
 
     <!-- =====================================================================
-         TEAM (Teal Panel)
+         TEAM (Cream Panel)
          ===================================================================== -->
-    <section id="team" class="panel panel-teal panel-overlap section" aria-labelledby="team-heading">
+    <section id="team" class="panel panel-cream section" aria-labelledby="team-heading">
       <div class="container">
         <div class="section-header">
-          <span class="section-tag">09 · THE LIBRARIANS</span>
-          <h2 id="team-heading" class="section-title-anton">CORE TEAM</h2>
+          <span class="section-tag">The Librarians</span>
+          <h2 id="team-heading" class="section-title">Core Team</h2>
           <p class="section-subtitle">Hover or tap any card to turn the page and read their favourite quote.</p>
         </div>
 
@@ -533,11 +523,11 @@
     <!-- =====================================================================
          ABOUT & FAQ (Cream Panel)
          ===================================================================== -->
-    <section id="about" class="panel panel-cream panel-overlap section" aria-labelledby="about-heading">
+    <section id="about" class="panel panel-cream section" aria-labelledby="about-heading">
       <div class="container">
         <div class="section-header">
-          <span class="section-tag">10 · THE READING ROOM &amp; FAQ</span>
-          <h2 id="about-heading" class="section-title-anton">ABOUT &amp; FAQ</h2>
+          <span class="section-tag">The Reading Room &amp; FAQ</span>
+          <h2 id="about-heading" class="section-title">About &amp; FAQ</h2>
           <p class="section-subtitle">Everything you need to know before your first chapter with us.</p>
         </div>
 
@@ -558,15 +548,15 @@
 
           <div class="about-stats reveal-up">
             <div class="stat-card">
-              <span class="stat-number" data-target="180" data-suffix="+">0</span>
+              <span class="stat-number" data-target="180" data-suffix="+">180+</span>
               <span class="stat-label">Active Readers</span>
             </div>
             <div class="stat-card">
-              <span class="stat-number" data-target="42" data-suffix="">0</span>
+              <span class="stat-number" data-target="42" data-suffix="">42</span>
               <span class="stat-label">Books Read Together</span>
             </div>
             <div class="stat-card">
-              <span class="stat-number" data-target="65" data-suffix="+">0</span>
+              <span class="stat-number" data-target="65" data-suffix="+">65+</span>
               <span class="stat-label">Meetings Held</span>
             </div>
           </div>
@@ -580,8 +570,8 @@
     <section id="join" class="panel panel-cream section" aria-labelledby="join-heading">
       <div class="container">
         <div class="section-header">
-          <span class="section-tag">11 · THE LIBRARY CARD</span>
-          <h2 id="join-heading" class="section-title-anton">JOIN THE CLUB</h2>
+          <span class="section-tag">The Library Card</span>
+          <h2 id="join-heading" class="section-title">Join the Club</h2>
           <p class="section-subtitle">Open to all students of School of the Future &amp; Techno India University, West Bengal.</p>
         </div>
 
@@ -674,8 +664,8 @@
           <h4>Connect</h4>
           <ul>
             <li><a href="mailto:bookmarked@technoindiauniversity.ac.in">bookmarked@technoindiauniversity.ac.in</a></li>
-            <li><a href="https://instagram.com" target="_blank" rel="noopener noreferrer">Instagram (@bookmarked.tiu)</a></li>
-            <li><a href="https://linkedin.com" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+            <li><a id="footer-instagram" href="#" target="_blank" rel="noopener noreferrer">Instagram (@bookmarked.tiu)</a></li>
+            <li><a id="footer-linkedin" href="#" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
           </ul>
         </div>
 

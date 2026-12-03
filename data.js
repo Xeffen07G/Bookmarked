@@ -1,12 +1,20 @@
 /* =========================================================================
    BOOKMARKED — Club Data (data.js)
-   32 Books across genres in the strict 5-colour palette:
-   #D7191F (crimson), #FFB627 (marigold), #0B3C49 (teal), #F6F1E7 (cream), #141414 (ink)
+   32 Books across genres in the toned-down 5-colour palette:
+   #C4161C (crimson), #F2B544 (marigold), #0B3C49 (teal), #F6F1E7 (cream), #141414 (ink)
    ========================================================================= */
 
 'use strict';
 
+// PLACEHOLDER SOCIAL LINKS: Replace with your club's real URLs
+const CLUB_INSTAGRAM_URL = 'https://instagram.com/bookmarked.tiu.placeholder';
+const CLUB_LINKEDIN_URL = 'https://linkedin.com/company/bookmarked-tiu-placeholder';
+
 window.BOOKMARKED_DATA = {
+  social: {
+    instagram: CLUB_INSTAGRAM_URL,
+    linkedin: CLUB_LINKEDIN_URL
+  },
   books: [
     {
       id: 'shadow-lines',
@@ -16,7 +24,7 @@ window.BOOKMARKED_DATA = {
       rating: '4.9',
       review: 'A hauntingly intimate meditation on memory, borders, and belonging across Calcutta and London.',
       recommendedBy: 'Ananya Sen (3rd Year, CSE)',
-      spineColor: '#D7191F',
+      spineColor: '#C4161C',
       textColor: '#F6F1E7',
       height: 210,
       width: 42
@@ -55,7 +63,7 @@ window.BOOKMARKED_DATA = {
       rating: '4.7',
       review: 'Tiny, compounding daily systems that quietly reshape how you study and live.',
       recommendedBy: 'Arjun Das (4th Year, Data Science)',
-      spineColor: '#FFB627',
+      spineColor: '#F2B544',
       textColor: '#141414',
       height: 200,
       width: 38
@@ -69,7 +77,7 @@ window.BOOKMARKED_DATA = {
       review: 'Tagore’s timeless inquiry into love, idealism, and the cost of blind nationalism.',
       recommendedBy: 'Prof. S. Mukherjee (Faculty Advisor)',
       spineColor: '#0B3C49',
-      textColor: '#FFB627',
+      textColor: '#F2B544',
       height: 214,
       width: 36
     },
@@ -81,7 +89,7 @@ window.BOOKMARKED_DATA = {
       rating: '4.9',
       review: 'Four generations of resilience, quiet sacrifice, and unforgettable family bonds.',
       recommendedBy: 'Ishita Paul (2nd Year, Biotechnology)',
-      spineColor: '#D7191F',
+      spineColor: '#C4161C',
       textColor: '#F6F1E7',
       height: 218,
       width: 46
@@ -94,7 +102,7 @@ window.BOOKMARKED_DATA = {
       rating: '4.9',
       review: 'Pure scientific problem-solving paired with the warmest interstellar friendship.',
       recommendedBy: 'Devansh Gupta (2nd Year, CSE)',
-      spineColor: '#FFB627',
+      spineColor: '#F2B544',
       textColor: '#141414',
       height: 204,
       width: 42
@@ -108,7 +116,7 @@ window.BOOKMARKED_DATA = {
       review: 'Playful, subversive, and luminous—an 80-year-old woman’s astonishing second act.',
       recommendedBy: 'Rhea Dutta (3rd Year, English)',
       spineColor: '#141414',
-      textColor: '#FFB627',
+      textColor: '#F2B544',
       height: 222,
       width: 48
     },
@@ -133,7 +141,7 @@ window.BOOKMARKED_DATA = {
       rating: '4.6',
       review: 'A jaw-dropping psychological puzzle you will finish in a single late-night sitting.',
       recommendedBy: 'Tanvi Nair (3rd Year, CSE)',
-      spineColor: '#D7191F',
+      spineColor: '#C4161C',
       textColor: '#F6F1E7',
       height: 198,
       width: 37
@@ -160,7 +168,7 @@ window.BOOKMARKED_DATA = {
       review: 'Sparkling wit, sharp social satire, and the blueprint for every enemies-to-lovers story.',
       recommendedBy: 'Nandini Ghosh (1st Year, BBA)',
       spineColor: '#F6F1E7',
-      textColor: '#D7191F',
+      textColor: '#C4161C',
       height: 196,
       width: 38
     },
@@ -172,7 +180,7 @@ window.BOOKMARKED_DATA = {
       rating: '5.0',
       review: 'Song offerings that feel like quiet morning light over the Hooghly.',
       recommendedBy: 'Ananya Sen (3rd Year, CSE)',
-      spineColor: '#FFB627',
+      spineColor: '#F2B544',
       textColor: '#141414',
       height: 180,
       width: 32
@@ -198,8 +206,8 @@ window.BOOKMARKED_DATA = {
       rating: '4.6',
       review: 'Epistolary dread, foggy castles, and an atmospheric classic that still chills.',
       recommendedBy: 'Kabir Bose (3rd Year, Robotics)',
-      spineColor: '#D7191F',
-      textColor: '#FFB627',
+      spineColor: '#C4161C',
+      textColor: '#F2B544',
       height: 216,
       width: 44
     },
@@ -225,7 +233,7 @@ window.BOOKMARKED_DATA = {
       review: 'Razor-sharp unreliable narration that flips every expectation at page two hundred.',
       recommendedBy: 'Rhea Dutta (3rd Year, English)',
       spineColor: '#141414',
-      textColor: '#FFB627',
+      textColor: '#F2B544',
       height: 208,
       width: 43
     },
@@ -237,7 +245,7 @@ window.BOOKMARKED_DATA = {
       rating: '4.8',
       review: 'Music, magic systems, and university archives told with lyrical perfection.',
       recommendedBy: 'Devansh Gupta (2nd Year, CSE)',
-      spineColor: '#FFB627',
+      spineColor: '#F2B544',
       textColor: '#141414',
       height: 230,
       width: 52
@@ -289,7 +297,7 @@ window.BOOKMARKED_DATA = {
       rating: '4.5',
       review: 'Lush, eerie, and hypnotic—a 1950s debutante confronts a decaying mansion.',
       recommendedBy: 'Meera Roy (1st Year, Design)',
-      spineColor: '#D7191F',
+      spineColor: '#C4161C',
       textColor: '#F6F1E7',
       height: 198,
       width: 38
@@ -303,7 +311,7 @@ window.BOOKMARKED_DATA = {
       review: 'Nostalgic 1960s Tokyo, Beatles records, and bittersweet growing pains.',
       recommendedBy: 'Arko Sen (3rd Year, AI & ML)',
       spineColor: '#0B3C49',
-      textColor: '#FFB627',
+      textColor: '#F2B544',
       height: 202,
       width: 39
     },
@@ -316,7 +324,7 @@ window.BOOKMARKED_DATA = {
       review: 'An impossible heist, six unforgettable outcasts, and relentless momentum.',
       recommendedBy: 'Ishita Paul (2nd Year, Biotechnology)',
       spineColor: '#141414',
-      textColor: '#FFB627',
+      textColor: '#F2B544',
       height: 214,
       width: 45
     },
@@ -328,7 +336,7 @@ window.BOOKMARKED_DATA = {
       rating: '4.6',
       review: 'A fable about listening to your heart and recognizing omens along the road.',
       recommendedBy: 'Arjun Das (4th Year, Data Science)',
-      spineColor: '#FFB627',
+      spineColor: '#F2B544',
       textColor: '#141414',
       height: 182,
       width: 32
@@ -342,7 +350,7 @@ window.BOOKMARKED_DATA = {
       review: 'Ten strangers on an isolated island—the undisputed masterclass in mystery.',
       recommendedBy: 'Soham Banerjee (4th Year, ECE)',
       spineColor: '#F6F1E7',
-      textColor: '#D7191F',
+      textColor: '#C4161C',
       height: 188,
       width: 35
     },
@@ -354,7 +362,7 @@ window.BOOKMARKED_DATA = {
       rating: '4.6',
       review: 'Biting, darkly funny, and razor-sharp commentary on ambition in modern India.',
       recommendedBy: 'Kabir Bose (3rd Year, Robotics)',
-      spineColor: '#D7191F',
+      spineColor: '#C4161C',
       textColor: '#F6F1E7',
       height: 194,
       width: 36
@@ -367,7 +375,7 @@ window.BOOKMARKED_DATA = {
       rating: '4.9',
       review: 'Luminous, devastating, and written like pure gold.',
       recommendedBy: 'Meera Roy (1st Year, Design)',
-      spineColor: '#FFB627',
+      spineColor: '#F2B544',
       textColor: '#141414',
       height: 204,
       width: 40
@@ -406,7 +414,7 @@ window.BOOKMARKED_DATA = {
       rating: '4.8',
       review: 'Electric, fearless imagery that redefined modern confessional poetry.',
       recommendedBy: 'Rhea Dutta (3rd Year, English)',
-      spineColor: '#D7191F',
+      spineColor: '#C4161C',
       textColor: '#F6F1E7',
       height: 178,
       width: 30
