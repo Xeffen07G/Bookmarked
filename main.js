@@ -13,18 +13,18 @@ const BOOK_CATALOG = (window.BOOKMARKED_DATA && window.BOOKMARKED_DATA.books) ||
 const CURRENTLY_READING_BOOK = {
   title: 'The Shadow Lines',
   author: 'Amitav Ghosh',
-  genre: 'Indian Authors · Literary Fiction',
-  edition: 'BOOKMARKED Winning Pick · December 2026',
+  genre: 'Indian Authors, Literary Fiction',
+  edition: 'December 2026 Club Selection',
   synopsis:
-    'Spanning Calcutta, Dhaka, and London from the 1930s to the 1980s, Amitav Ghosh’s classic follows a young narrator piecing together the intertwined lives of his family and the enigmatic Tridib—asking what borders really mean when memory refuses to stay inside lines on a map.',
+    'Spanning Calcutta, Dhaka, and London from the 1930s to the 1980s, Amitav Ghosh’s classic follows a young narrator piecing together the intertwined lives of his family and Tridib, asking what borders mean when memory refuses to stay inside lines on a map.',
   progressPercent: 68,
-  currentChapter: 'Part II: Going Away · Page 174 of 256',
+  currentChapter: 'Part II: Going Away, Page 174 of 256',
   discussionDateISO: '2026-12-20T16:30:00+05:30',
-  discussionVenue: 'School of the Future Seminar Hall · TIU WB',
+  discussionVenue: 'School of the Future Seminar Hall, TIU WB',
   questions: [
     {
       q: 'Why does the narrator say Tridib taught him “to use his imagination with precision”?',
-      a: 'Consider how Tridib’s stories about London feel more vivid to the narrator than places he has visited—and how imagination becomes a way of empathizing across time and distance.'
+      a: 'Consider how Tridib’s stories about London feel more vivid to the narrator than places he has visited, and how imagination becomes a way of empathizing across time and distance.'
     },
     {
       q: 'What do “shadow lines” symbolize in the novel’s second half?',
@@ -42,7 +42,7 @@ const EVENTS_DATA = [
     id: 'evt-1',
     status: 'upcoming',
     title: 'Monthly Book Circle: The Shadow Lines',
-    dateLabel: 'Dec 20, 2026 · 4:30 PM',
+    dateLabel: 'Dec 20, 2026 at 4:30 PM',
     isoStart: '20261220T163000',
     isoEnd: '20261220T180000',
     venue: 'School of the Future, Room 302, TIU WB',
@@ -51,8 +51,8 @@ const EVENTS_DATA = [
   {
     id: 'evt-2',
     status: 'upcoming',
-    title: 'Blind Date With a Book — Winter Swap',
-    dateLabel: 'Jan 12, 2027 · 3:30 PM',
+    title: 'Blind Date With a Book: Winter Swap',
+    dateLabel: 'Jan 12, 2027 at 3:30 PM',
     isoStart: '20270112T153000',
     isoEnd: '20270112T173000',
     venue: 'TIU Central Courtyard Lawn',
@@ -62,7 +62,7 @@ const EVENTS_DATA = [
     id: 'evt-3',
     status: 'upcoming',
     title: 'Verse & Chai: Open-Mic Poetry Evening',
-    dateLabel: 'Jan 28, 2027 · 5:00 PM',
+    dateLabel: 'Jan 28, 2027 at 5:00 PM',
     isoStart: '20270128T170000',
     isoEnd: '20270128T190000',
     venue: 'SOF Amphitheatre, Techno India University',
@@ -72,7 +72,7 @@ const EVENTS_DATA = [
     id: 'evt-4',
     status: 'past',
     title: 'Sci-Fi & AI Ethics Roundtable',
-    dateLabel: 'Nov 14, 2026 · 4:00 PM',
+    dateLabel: 'Nov 14, 2026 at 4:00 PM',
     isoStart: '20261114T160000',
     isoEnd: '20261114T173000',
     venue: 'School of the Future Innovation Lab',
@@ -82,7 +82,7 @@ const EVENTS_DATA = [
     id: 'evt-5',
     status: 'past',
     title: 'Inaugural Chapter & Bookmark Craft',
-    dateLabel: 'Oct 04, 2026 · 3:00 PM',
+    dateLabel: 'Oct 04, 2026 at 3:00 PM',
     isoStart: '20261004T150000',
     isoEnd: '20261004T170000',
     venue: 'TIU Main Library Annex',
@@ -94,31 +94,31 @@ const READERS_PICKS = [
   {
     book: 'The Palace of Illusions',
     author: 'Chitra Banerjee Divakaruni',
-    member: 'Srijita Roy · 2nd Year CSE',
-    note: 'Retells the Mahabharata entirely through Draupadi’s eyes—fierce, poetic, and impossible to put down during exam breaks.'
+    member: 'Srijita Roy, 2nd Year CSE',
+    note: 'Retells the Mahabharata entirely through Draupadi’s eyes: fierce, poetic, and impossible to put down during exam breaks.'
   },
   {
     book: 'Klara and the Sun',
     author: 'Kazuo Ishiguro',
-    member: 'Arko Sen · 3rd Year AI & ML',
+    member: 'Arko Sen, 3rd Year AI & ML',
     note: 'Quietly devastating sci-fi told by an Artificial Friend. Makes you rethink what it means to truly care.'
   },
   {
     book: 'Tuesdays with Morrie',
     author: 'Mitch Albom',
-    member: 'Neha Sharma · 1st Year BBA',
+    member: 'Neha Sharma, 1st Year BBA',
     note: 'A short, warm conversation between a student and his dying professor that resets your priorities.'
   },
   {
     book: 'The Hitchhiker’s Guide to the Galaxy',
     author: 'Douglas Adams',
-    member: 'Kabir Bose · 3rd Year Robotics',
-    note: 'Laugh-out-loud absurdism. Never forget your towel—or this book on a long metro ride.'
+    member: 'Kabir Bose, 3rd Year Robotics',
+    note: 'Laugh-out-loud absurdism. Never forget your towel, or this book on a long metro ride.'
   },
   {
     book: 'Before the Coffee Gets Cold',
     author: 'Toshikazu Kawaguchi',
-    member: 'Meera Roy · 1st Year Design',
+    member: 'Meera Roy, 1st Year Design',
     note: 'A tiny Tokyo café lets you travel back in time, but only until your coffee cools. Pure comfort.'
   }
 ];
@@ -126,24 +126,24 @@ const READERS_PICKS = [
 const VOICES_DATA = [
   {
     quote: '“I joined BOOKMARKED just to find book recs, and ended up finding my closest friends on campus.”',
-    author: 'Ananya Sen · 3rd Year, School of the Future',
+    author: 'Ananya Sen, 3rd Year, School of the Future',
     accent: false
   },
   {
     quote: '“Our 4 PM chai debates about unreliable narrators are easily the highlight of my week at TIU.”',
-    author: 'Rohan Chatterjee · 2nd Year, AI & ML',
+    author: 'Rohan Chatterjee, 2nd Year, AI & ML',
     accent: true
   },
   {
-    quote: '“You never feel pressured to sound academic here—whether you read manga, classics, or thrillers, your voice belongs.”',
-    author: 'Ishita Paul · 2nd Year, Biotechnology',
+    quote: '“You never feel pressured to sound academic here: whether you read manga, classics, or thrillers, your voice belongs.”',
+    author: 'Ishita Paul, 2nd Year, Biotechnology',
     accent: false
   }
 ];
 
 const GALLERY_PHOTOS = [
-  { src: 'assets/photos/meeting-1.svg', caption: 'First Chapter Meetup — School of the Future Lawn' },
-  { src: 'assets/photos/meeting-2.svg', caption: 'Blind Date With a Book — Mystery Wraps' },
+  { src: 'assets/photos/meeting-1.svg', caption: 'First Chapter Meetup, School of the Future Lawn' },
+  { src: 'assets/photos/meeting-2.svg', caption: 'Blind Date With a Book, Mystery Wraps' },
   { src: 'assets/photos/meeting-3.svg', caption: 'Poetry & Chai Evening at TIU' },
   { src: 'assets/photos/meeting-4.svg', caption: 'Campus Paperback Swap Table' },
   { src: 'assets/photos/meeting-5.svg', caption: 'Silent Reading Hour Before Finals' },
@@ -153,29 +153,29 @@ const GALLERY_PHOTOS = [
 const TEAM_MEMBERS = [
   {
     name: 'Ananya Sen',
-    role: 'Club President · Head Librarian',
-    favBook: 'The Shadow Lines — Amitav Ghosh',
+    role: 'Club President, Head Librarian',
+    favBook: 'The Shadow Lines by Amitav Ghosh',
     quote: '“Every great conversation starts with someone saying: wait, have you read this page?”',
     photo: 'assets/team/member-1.svg'
   },
   {
     name: 'Rohan Chatterjee',
     role: 'Curator of Stacks & Sci-Fi Lead',
-    favBook: 'Dune — Frank Herbert',
+    favBook: 'Dune by Frank Herbert',
     quote: '“A good shelf is like a time machine built out of paper and ink.”',
     photo: 'assets/team/member-2.svg'
   },
   {
     name: 'Meera Roy',
     role: 'Design & Zine Editor',
-    favBook: 'The Sun and Her Flowers — Rupi Kaur',
+    favBook: 'The Sun and Her Flowers by Rupi Kaur',
     quote: '“Bookmarks are tiny love letters we leave for our future selves.”',
     photo: 'assets/team/member-3.svg'
   },
   {
     name: 'Arjun Das',
     role: 'Events & Community Coordinator',
-    favBook: 'Atomic Habits — James Clear',
+    favBook: 'Atomic Habits by James Clear',
     quote: '“Good books bring us together; brighter conversations keep us coming back.”',
     photo: 'assets/team/member-4.svg'
   }
@@ -514,7 +514,7 @@ function initInteractiveShelf() {
     spotBox.classList.add('fading');
     setTimeout(() => {
       spotGenre.textContent = book.genre;
-      spotRating.textContent = `★ ${book.rating}`;
+      spotRating.textContent = `${book.rating} / 5`;
       spotTitle.textContent = book.title;
       spotAuthor.textContent = `by ${book.author}`;
       spotRec.textContent = `Recommended by ${book.recommendedBy}`;
@@ -725,7 +725,7 @@ function openBookDetail(idx) {
     const book = activeBookList[detailIndex];
     document.getElementById('detail-title').textContent = book.title;
     document.getElementById('detail-author').textContent = `by ${book.author}`;
-    document.getElementById('detail-rating').textContent = `★ ${book.rating} / 5.0`;
+    document.getElementById('detail-rating').textContent = `${book.rating} / 5.0`;
     document.getElementById('detail-review').textContent = `“${book.review}”`;
     document.getElementById('detail-recommender').textContent = `Recommended by ${book.recommendedBy}`;
 
@@ -1026,10 +1026,9 @@ function initEventsBoard() {
       const card = document.createElement('article');
       card.className = 'pinned-card';
       card.innerHTML = `
-        <div class="pin-dot" aria-hidden="true"></div>
         <span class="event-date-tag">${evt.dateLabel}</span>
         <h3>${evt.title}</h3>
-        <p style="font-size:0.86rem; font-weight:700; color:var(--teal); margin:0 0 0.75rem;">📍 ${evt.venue}</p>
+        <p class="event-venue">${evt.venue}</p>
         <p style="margin:0; font-size:0.94rem;">${evt.topic}</p>
       `;
       if (evt.status === 'upcoming') {
@@ -1067,7 +1066,7 @@ function initReadersPicks() {
       <h3 class="pick-book">${pick.book}</h3>
       <p class="pick-author">by ${pick.author}</p>
       <p style="margin:0 0 1.1rem;">“${pick.note}”</p>
-      <span class="pick-member">— ${pick.member}</span>
+      <span class="pick-member">${pick.member}</span>
     `;
     carousel.appendChild(card);
   });
@@ -1102,7 +1101,7 @@ function initVoices() {
     const card = document.createElement('article');
     card.className = `voice-bubble-card reveal-up${item.accent ? ' accent-red' : ''}`;
     card.innerHTML = `
-      <div class="voice-dots" aria-hidden="true">• • •</div>
+      <div class="voice-dots" aria-hidden="true">•••</div>
       <blockquote class="voice-quote">${item.quote}</blockquote>
       <div class="voice-author">${item.author}</div>
     `;
