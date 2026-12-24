@@ -84,19 +84,19 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x07191F);
-scene.fog = new THREE.Fog(0x07191F, 48, 108);
+scene.fog = new THREE.Fog(0x07191F, 72, 160);
 
-const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 160);
-const DEFAULT_CAM_OFFSET = new THREE.Vector3(16, 17, 22);
-camera.position.set(22, 22, 28);
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 220);
+const DEFAULT_CAM_OFFSET = new THREE.Vector3(20, 20, 26);
+camera.position.set(28, 28, 36);
 
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
 controls.dampingFactor = 0.06;
-controls.maxPolarAngle = Math.PI * 0.45;
+controls.maxPolarAngle = Math.PI * 0.46;
 controls.minPolarAngle = Math.PI * 0.08;
 controls.minDistance = 5;
-controls.maxDistance = 62;
+controls.maxDistance = 95;
 controls.target.set(0, 1, 0);
 
 // Lighting
@@ -486,14 +486,50 @@ addWall(8, 3.6, 1.9, 0.4, 0.5, 6.4, marigoldMat);
 addWorldLabel('READING CAFE', new THREE.Vector3(8, 4.2, 1.9), 'room-sign');
 
 // --- ARCHITECTURAL CAMPUS POLISH: COURTYARD, RUNNER, WINDOWS, LADDER, LAMPS & PLANTS ---
-// Exterior dark-teal courtyard terrace around the 3-room building
+// Exterior spacious courtyard campus around the 3-room building (walkable!)
 const terrace = new THREE.Mesh(
-  new THREE.BoxGeometry(50, 0.35, 34),
-  new THREE.MeshStandardMaterial({ color: 0x09242C, roughness: 0.92 })
+  new THREE.BoxGeometry(84, 0.45, 62),
+  new THREE.MeshStandardMaterial({ color: 0x0A2A33, roughness: 0.92 })
 );
-terrace.position.set(0, -0.68, -0.5);
+terrace.position.set(0, -0.24, 0);
 terrace.receiveShadow = true;
 scene.add(terrace);
+walkFloors.push(terrace);
+
+const courtyardGrid = new THREE.GridHelper(84, 42, 0x164C59, 0x0E3640);
+courtyardGrid.position.set(0, -0.005, 0);
+scene.add(courtyardGrid);
+
+// Stone front walkway plaza leading into the Check-in Lobby
+const plaza = new THREE.Mesh(
+  new THREE.BoxGeometry(12, 0.04, 14),
+  new THREE.MeshStandardMaterial({ color: 0x1C4E5A, roughness: 0.85 })
+);
+plaza.position.set(0, 0.01, 20.2);
+plaza.receiveShadow = true;
+scene.add(plaza);
+
+// Outdoor low-poly campus trees flanking the huge courtyard
+[
+  [-30, -20, 1.8], [-32, 0, 1.6], [-29, 18, 1.9],
+  [30, -20, 1.8], [32, 2, 1.7], [29, 18, 1.9],
+  [-14, 24, 1.5], [14, 24, 1.5], [-16, -22, 1.6], [16, -22, 1.6]
+].forEach(([tx, tz, sc]) => {
+  const tg = new THREE.Group();
+  tg.position.set(tx, 0, tz);
+  tg.scale.setScalar(sc);
+  const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 1.5, 6), woodMat);
+  tr.position.y = 0.75;
+  tr.castShadow = true;
+  const f1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.15, 0), new THREE.MeshStandardMaterial({ color: 0x265F43, roughness: 0.88 }));
+  f1.position.y = 2.05;
+  f1.castShadow = true;
+  const f2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.8, 0), new THREE.MeshStandardMaterial({ color: 0x357A57, roughness: 0.88 }));
+  f2.position.set(0.45, 2.7, -0.2);
+  f2.castShadow = true;
+  tg.add(tr, f1, f2);
+  scene.add(tg);
+});
 
 // Crimson aisle runner carpet with marigold trim (Lobby -> Main Stage)
 const runner = new THREE.Mesh(
@@ -1268,7 +1304,7 @@ realtime.on('peer_update', (peer) => {
     entry.avatar.userData.glasses.visible = peer.style === 'glasses';
   }
   if (typeof peer.x === 'number' && typeof peer.z === 'number') {
-    entry.targetPos.set(peer.x, 0, peer.z);
+    entry.targetPos.set(peer.x, typeof peer.y === 'number' ? peer.y : 0, peer.z);
   }
   if (typeof peer.yaw === 'number') entry.yaw = peer.yaw;
   entry.state = peer.seated ? 'sit' : 'idle';
@@ -1358,9 +1394,9 @@ function setCameraMode(mode) {
   camButtons.forEach((b) => b.classList.toggle('active', b.dataset.cam === mode));
 
   if (mode === 'eagle') {
-    camera.position.set(0, 42, 16);
-    controls.target.set(0, 0, -1);
-    showToast('Camera: Eagle Eye (Overview)');
+    camera.position.set(0, 62, 26);
+    controls.target.set(0, 0, 0);
+    showToast('Camera: Eagle Eye (Full Campus)');
   } else if (mode === 'screen') {
     camera.position.set(0, 3.6, -2.5);
     controls.target.set(0, 3.8, -12.2);
@@ -1453,9 +1489,9 @@ function walkTo(pos, zoneName = null) {
     if (sitBtn) sitBtn.textContent = 'Sit';
   }
   walkTarget = new THREE.Vector3(
-    Math.max(-21, Math.min(21, pos.x)),
+    Math.max(-38, Math.min(38, pos.x)),
     0,
-    Math.max(-11.8, Math.min(12.2, pos.z))
+    Math.max(-27, Math.min(28, pos.z))
   );
   targetRing.position.set(walkTarget.x, 0.05, walkTarget.z);
   targetRing.material.opacity = 0.9;
@@ -1511,8 +1547,8 @@ const minimapWrap = document.getElementById('minimap-wrap');
 const minimapRooms = document.getElementById('minimap-rooms');
 const mmMe = document.getElementById('mm-me');
 function worldToMinimap(x, z) {
-  const left = ((x + 22) / 44) * 100;
-  const top = ((z + 13) / 26) * 100;
+  const left = ((x + 38) / 76) * 100;
+  const top = ((z + 27) / 54) * 100;
   return {
     left: Math.max(4, Math.min(96, left)),
     top: Math.max(6, Math.min(94, top))
@@ -1652,9 +1688,28 @@ function isTyping(target) {
   return target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT');
 }
 
-// Keyboard + Camera shortcuts 1-4 + Mobile D-Pad
+let jumpVel = 0;
+let isGrounded = true;
+const GRAVITY = -26;
+const JUMP_SPEED = 9.4;
+
+function triggerJump() {
+  if (!isGrounded) return;
+  if (isSeated) {
+    if (currentSeat) currentSeat.occupied = false;
+    currentSeat = null;
+    isSeated = false;
+    if (sitBtn) sitBtn.textContent = 'Sit';
+    realtime.updateLocal({ seated: false });
+  }
+  jumpVel = JUMP_SPEED;
+  isGrounded = false;
+}
+
+// Keyboard + Space Jump + Camera shortcuts 1-4 + Mobile D-Pad
 window.addEventListener('keydown', (e) => {
   if ((modal && !modal.hidden) || !hasEntered || isTyping(e.target)) return;
+  if (e.code === 'Space') { e.preventDefault(); triggerJump(); }
   if (e.code === 'KeyW' || e.code === 'ArrowUp') keys.forward = true;
   if (e.code === 'KeyS' || e.code === 'ArrowDown') keys.backward = true;
   if (e.code === 'KeyA' || e.code === 'ArrowLeft') keys.left = true;
@@ -1871,20 +1926,36 @@ function animate() {
     }
   }
 
-  // Soft outer campus bounds
-  player.position.x = Math.max(-21.2, Math.min(21.2, player.position.x));
-  player.position.z = Math.max(-11.8, Math.min(12.2, player.position.z));
+  // Generous outer campus bounds (walk inside all 3 rooms + huge courtyard!)
+  player.position.x = Math.max(-38, Math.min(38, player.position.x));
+  player.position.z = Math.max(-27, Math.min(28, player.position.z));
+
+  // Space-key jump physics
+  if (!isGrounded || player.position.y > 0) {
+    player.position.y += jumpVel * dt;
+    jumpVel += GRAVITY * dt;
+    if (player.position.y <= 0) {
+      player.position.y = 0;
+      jumpVel = 0;
+      isGrounded = true;
+    }
+  }
 
   updateProximity();
 
-  // Animate player avatar
+  // Animate player avatar (legs tuck slightly when airborne)
   applyAvatarPose(player, isSeated ? 'sit' : (isWalking ? 'walk' : 'idle'), elapsed, Boolean(heldBook), Boolean(heldDrink));
+  if (!isGrounded) {
+    player.userData.legL.rotation.x = -0.35;
+    player.userData.legR.rotation.x = 0.25;
+  }
 
-  // Broadcast movement throttled (~12 Hz)
-  if (hasEntered && (isWalking || isSeated) && elapsed - lastSyncTime > 0.085) {
+  // Broadcast movement & jump height throttled (~12 Hz)
+  if (hasEntered && (isWalking || isSeated || !isGrounded) && elapsed - lastSyncTime > 0.085) {
     lastSyncTime = elapsed;
     const patch = {
       x: Number(player.position.x.toFixed(2)),
+      y: Number(player.position.y.toFixed(2)),
       z: Number(player.position.z.toFixed(2)),
       yaw: Number(player.rotation.y.toFixed(2)),
       seated: isSeated,
