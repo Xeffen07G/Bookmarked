@@ -928,7 +928,60 @@ function openBookReadingModal(book, tbl) {
   document.getElementById('rd-return-btn')?.addEventListener('click', () => { returnBookToShelf(book, true); modal.hidden = true; });
 }
 
-// Live Public-Domain Free Classics Browser (Gutendex / Project Gutenberg)
+// Embedded Internet Archive Page-Flipping Book Reader (no borrow wall!)
+function openArchiveEmbed(identifier, title, creator = '') {
+  const embedUrl = `https://archive.org/embed/${encodeURIComponent(identifier)}`;
+  const detailsUrl = `https://archive.org/details/${encodeURIComponent(identifier)}`;
+  openModal('In-World Book Reader', title, `
+    ${creator ? `<p style="margin:0 0 0.4rem;"><strong>By ${escapeHtml(creator)}</strong></p>` : ''}
+    <iframe class="pdf-frame" src="${embedUrl}" title="Book Reader: ${escapeHtml(title)}" allowfullscreen></iframe>
+    <div style="margin-top:0.55rem;">
+      <button type="button" id="back-to-catalog-btn" class="station-cta secondary">&larr; Back to Library Search</button>
+      <a class="station-cta" href="${detailsUrl}" target="_blank" rel="noopener noreferrer">Open / Download PDF</a>
+    </div>
+  `, true);
+  document.getElementById('back-to-catalog-btn')?.addEventListener('click', openFreeClassicsModal);
+}
+
+// Live Open-Access Library Search: Internet Archive (open texts) + Project Gutenberg
+let activeLibrarySource = 'archive'; // 'archive' | 'gutenberg'
+
+async function loadArchiveOpenBooks(searchQuery = '') {
+  const listEl = document.getElementById('classic-results');
+  if (!listEl) return;
+  listEl.innerHTML = '<p style="opacity:0.75;grid-column:1/-1;">Searching open readable books on Internet Archive…</p>';
+  try {
+    const cleanQ = searchQuery.trim() || 'literature classic';
+    const q = `(${cleanQ}) AND mediatype:texts AND NOT collection:inlibrary AND NOT collection:printdisabled`;
+    const url = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(q)}&fl[]=identifier&fl[]=title&fl[]=creator&fl[]=year&sort[]=downloads+desc&rows=18&output=json`;
+    const res = await fetch(url);
+    const data = await res.json();
+    const docs = (data.response && data.response.docs) || [];
+    if (!docs.length) {
+      listEl.innerHTML = '<p style="opacity:0.75;grid-column:1/-1;">No open readable books found for that search. Try a classic title or author (e.g., Tagore, Sherlock Holmes, Dracula, Pride and Prejudice).</p>';
+      return;
+    }
+    listEl.innerHTML = docs.map((d) => {
+      const title = Array.isArray(d.title) ? d.title[0] : (d.title || 'Untitled');
+      const creator = Array.isArray(d.creator) ? d.creator[0] : (d.creator || 'Unknown author');
+      const year = d.year ? ` (${d.year})` : '';
+      return `
+        <div class="classic-item">
+          <strong>${escapeHtml(title)}</strong>
+          <span>${escapeHtml(creator)}${escapeHtml(year)}</span>
+          <button type="button" class="read-inline-btn" data-id="${escapeHtml(d.identifier)}" data-title="${escapeHtml(title)}" data-creator="${escapeHtml(creator)}">Read Inside Bookstore</button>
+          <a href="https://archive.org/details/${encodeURIComponent(d.identifier)}" target="_blank" rel="noopener noreferrer" style="color:#0B3C49;">Details / PDF Download</a>
+        </div>
+      `;
+    }).join('');
+    listEl.querySelectorAll('.read-inline-btn').forEach((btn) => {
+      btn.addEventListener('click', () => openArchiveEmbed(btn.dataset.id, btn.dataset.title, btn.dataset.creator));
+    });
+  } catch {
+    listEl.innerHTML = '<p style="color:#C4161C;grid-column:1/-1;">Could not reach Internet Archive right now. Switch to the <strong>Project Gutenberg</strong> tab or use <strong>NDLI</strong> above.</p>';
+  }
+}
+
 async function loadFreeClassics(searchQuery = '') {
   const listEl = document.getElementById('classic-results');
   if (!listEl) return;
@@ -953,30 +1006,49 @@ async function loadFreeClassics(searchQuery = '') {
         <div class="classic-item">
           <strong>${escapeHtml(b.title)}</strong>
           <span>${escapeHtml(author)}</span>
-          <a href="${escapeHtml(readUrl)}" target="_blank" rel="noopener noreferrer">Read Free Book &rarr;</a>
+          <a href="${escapeHtml(readUrl)}" target="_blank" rel="noopener noreferrer">Read Full Book &rarr;</a>
           ${epubUrl ? `<a href="${escapeHtml(epubUrl)}" style="color:#0B3C49;">Download EPUB</a>` : ''}
         </div>
       `;
     }).join('');
   } catch {
-    listEl.innerHTML = '<p style="color:#C4161C;grid-column:1/-1;">Could not reach Project Gutenberg catalog right now. You can still read local PDFs dropped in <code>assets/books/</code>.</p>';
+    listEl.innerHTML = '<p style="color:#C4161C;grid-column:1/-1;">Could not reach Project Gutenberg catalog right now.</p>';
   }
 }
 
+function runLibrarySearch(query = '') {
+  if (activeLibrarySource === 'archive') loadArchiveOpenBooks(query);
+  else loadFreeClassics(query);
+}
+
 function openFreeClassicsModal() {
-  openModal('Free Public-Domain Library', 'Read Real Classics', `
-    <p style="margin:0;">Browse and read thousands of free public-domain books powered by Project Gutenberg — plus add your own club PDFs in <code>assets/books/</code>.</p>
+  openModal('Open Digital Library', 'Read Real Books (No Borrow Wall)', `
+    <p style="margin:0;font-size:0.9rem;">Search open readable books from <strong>Internet Archive</strong> (in-world page-flipping reader) and <strong>Project Gutenberg</strong> (70,000+ classics) — or open <strong>NDLI</strong> for TIU India college PDFs.</p>
+    <div class="reader-tabs">
+      <button type="button" class="reader-tab ${activeLibrarySource === 'archive' ? 'active' : ''}" data-src="archive">Internet Archive (Read Here)</button>
+      <button type="button" class="reader-tab ${activeLibrarySource === 'gutenberg' ? 'active' : ''}" data-src="gutenberg">Project Gutenberg (70k+)</button>
+      <a class="reader-tab ndli" href="https://ndl.iitkgp.ac.in/" target="_blank" rel="noopener noreferrer">Open NDLI (India) &rarr;</a>
+    </div>
     <form id="classic-search-form" class="classic-search-row">
-      <input type="text" id="classic-search-input" placeholder="Search title or author (e.g., Tagore, Austen, Kafka, Doyle)..." />
+      <input type="text" id="classic-search-input" placeholder="Search title or author (e.g., Tagore, Sherlock Holmes, Dracula, Kafka)..." />
       <button type="submit" class="station-cta" style="margin:0;">Search</button>
     </form>
     <div id="classic-results" class="classic-list"></div>
   `, true);
+
+  document.querySelectorAll('.reader-tab[data-src]').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      activeLibrarySource = tab.dataset.src;
+      document.querySelectorAll('.reader-tab[data-src]').forEach((t) => t.classList.toggle('active', t === tab));
+      runLibrarySearch(document.getElementById('classic-search-input')?.value || '');
+    });
+  });
+
   document.getElementById('classic-search-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
-    loadFreeClassics(document.getElementById('classic-search-input')?.value || '');
+    runLibrarySearch(document.getElementById('classic-search-input')?.value || '');
   });
-  loadFreeClassics('');
+  runLibrarySearch('');
 }
 
 classicsBtn?.addEventListener('click', openFreeClassicsModal);

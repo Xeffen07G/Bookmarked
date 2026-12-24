@@ -81,7 +81,8 @@ window.BOOKMARKED_DATA = {
       spineColor: '#0B3C49',
       textColor: '#F2B544',
       height: 214,
-      width: 36
+      width: 36,
+      readUrl: 'https://www.gutenberg.org/ebooks/7166'
     },
     {
       id: 'pachinko',

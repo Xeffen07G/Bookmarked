@@ -788,6 +788,49 @@
       text-decoration: none;
     }
     .classic-item a:hover { text-decoration: underline; }
+    .reader-tabs {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      margin-top: 0.5rem;
+    }
+    .reader-tab {
+      border: 1px solid rgba(20, 20, 20, 0.2);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .reader-tab.active {
+      background: var(--teal);
+      color: var(--cream);
+      border-color: var(--teal);
+    }
+    .reader-tab.ndli {
+      background: var(--marigold);
+      border-color: var(--marigold);
+      color: var(--ink);
+      text-decoration: none;
+      margin-left: auto;
+    }
+    .classic-item button.read-inline-btn {
+      margin-top: auto;
+      background: var(--crimson);
+      color: var(--cream);
+      border: none;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .classic-item button.read-inline-btn:hover { background: #a81217; }
   </style>
 </head>
 <body>
