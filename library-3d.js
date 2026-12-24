@@ -84,19 +84,19 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x07191F);
-scene.fog = new THREE.Fog(0x07191F, 72, 160);
+scene.fog = new THREE.Fog(0x07191F, 48, 108);
 
-const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 220);
-const DEFAULT_CAM_OFFSET = new THREE.Vector3(20, 20, 26);
-camera.position.set(28, 28, 36);
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 160);
+const DEFAULT_CAM_OFFSET = new THREE.Vector3(15, 16, 20);
+camera.position.set(22, 22, 27);
 
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
 controls.dampingFactor = 0.06;
-controls.maxPolarAngle = Math.PI * 0.46;
+controls.maxPolarAngle = Math.PI * 0.45;
 controls.minPolarAngle = Math.PI * 0.08;
 controls.minDistance = 5;
-controls.maxDistance = 95;
+controls.maxDistance = 58;
 controls.target.set(0, 1, 0);
 
 // Lighting
@@ -486,49 +486,177 @@ addWall(8, 3.6, 1.9, 0.4, 0.5, 6.4, marigoldMat);
 addWorldLabel('READING CAFE', new THREE.Vector3(8, 4.2, 1.9), 'room-sign');
 
 // --- ARCHITECTURAL CAMPUS POLISH: COURTYARD, RUNNER, WINDOWS, LADDER, LAMPS & PLANTS ---
-// Exterior spacious courtyard campus around the 3-room building (walkable!)
+// Compact plinth base framing the 3-room building (zero wasted empty space!)
 const terrace = new THREE.Mesh(
-  new THREE.BoxGeometry(84, 0.45, 62),
-  new THREE.MeshStandardMaterial({ color: 0x0A2A33, roughness: 0.92 })
+  new THREE.BoxGeometry(46.5, 0.45, 28.5),
+  new THREE.MeshStandardMaterial({ color: 0x09242C, roughness: 0.92 })
 );
-terrace.position.set(0, -0.24, 0);
+terrace.position.set(0, -0.72, -0.2);
 terrace.receiveShadow = true;
 scene.add(terrace);
-walkFloors.push(terrace);
 
-const courtyardGrid = new THREE.GridHelper(84, 42, 0x164C59, 0x0E3640);
-courtyardGrid.position.set(0, -0.005, 0);
-scene.add(courtyardGrid);
+// --- SUPERMARKET TOGETHER-STYLE DENSE INTERIOR PROPS ---
+// Helper: stacked mini books block
+function addBookStack(x, y, z, colors = [0xC4161C, 0xF2B544, 0x0B3C49, 0xF6F1E7]) {
+  const g = new THREE.Group();
+  g.position.set(x, y, z);
+  colors.forEach((col, i) => {
+    const b = new THREE.Mesh(
+      new THREE.BoxGeometry(0.46 - i * 0.03, 0.11, 0.36 - i * 0.02),
+      new THREE.MeshStandardMaterial({ color: col, roughness: 0.7 })
+    );
+    b.position.y = i * 0.115 + 0.055;
+    b.rotation.y = (i % 2 === 0 ? 0.15 : -0.18);
+    b.castShadow = true;
+    g.add(b);
+  });
+  scene.add(g);
+}
 
-// Stone front walkway plaza leading into the Check-in Lobby
-const plaza = new THREE.Mesh(
-  new THREE.BoxGeometry(12, 0.04, 14),
-  new THREE.MeshStandardMaterial({ color: 0x1C4E5A, roughness: 0.85 })
+// 1. Check-in Lobby: Book Return Drop Box, Arrival Crates & Lobby Bench
+const dropBox = new THREE.Mesh(
+  new THREE.BoxGeometry(1.1, 1.35, 0.95),
+  new THREE.MeshStandardMaterial({ color: 0xC4161C, roughness: 0.65 })
 );
-plaza.position.set(0, 0.01, 20.2);
-plaza.receiveShadow = true;
-scene.add(plaza);
+dropBox.position.set(3.2, 0.675, 11.4);
+dropBox.castShadow = true;
+const dropSlot = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.1, 0.08), marigoldMat);
+dropSlot.position.set(3.2, 1.08, 10.91);
+scene.add(dropBox, dropSlot);
+addWorldLabel('Book Return', new THREE.Vector3(3.2, 1.9, 11.4));
+registerInteractive(dropBox, 'Book Return Drop Box (Return held book)', () => {
+  if (heldBook) returnBookToShelf(heldBook, true);
+  else showToast('Carry a book here anytime to return it!');
+});
 
-// Outdoor low-poly campus trees flanking the huge courtyard
-[
-  [-30, -20, 1.8], [-32, 0, 1.6], [-29, 18, 1.9],
-  [30, -20, 1.8], [32, 2, 1.7], [29, 18, 1.9],
-  [-14, 24, 1.5], [14, 24, 1.5], [-16, -22, 1.6], [16, -22, 1.6]
-].forEach(([tx, tz, sc]) => {
-  const tg = new THREE.Group();
-  tg.position.set(tx, 0, tz);
-  tg.scale.setScalar(sc);
-  const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 1.5, 6), woodMat);
-  tr.position.y = 0.75;
-  tr.castShadow = true;
-  const f1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.15, 0), new THREE.MeshStandardMaterial({ color: 0x265F43, roughness: 0.88 }));
-  f1.position.y = 2.05;
-  f1.castShadow = true;
-  const f2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.8, 0), new THREE.MeshStandardMaterial({ color: 0x357A57, roughness: 0.88 }));
-  f2.position.set(0.45, 2.7, -0.2);
-  f2.castShadow = true;
-  tg.add(tr, f1, f2);
-  scene.add(tg);
+// Wooden arrival book crates (like restocking boxes!)
+[[-5.2, 11.1], [-4.1, 11.2], [-4.7, 10.2]].forEach(([cx, cz], idx) => {
+  const crate = new THREE.Mesh(
+    new THREE.BoxGeometry(0.92, 0.56, 0.72),
+    idx === 2 ? warmWoodMat : woodMat
+  );
+  crate.position.set(cx, 0.28, cz);
+  crate.castShadow = true;
+  scene.add(crate);
+  addBookStack(cx, 0.56, cz, [0xC4161C, 0xF2B544]);
+});
+
+// Welcome Bench with stacked reads
+const bench = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.45, 0.75), warmWoodMat);
+bench.position.set(4.8, 0.225, 9.2);
+bench.castShadow = true;
+scene.add(bench);
+addBookStack(5.5, 0.45, 9.2, [0x0B3C49, 0xF6F1E7, 0xF2B544]);
+
+// 2. Main Hall: Stage Speakers, Lectern & Book Swap Cart beside Reading Circle
+[-6.0, 6.0].forEach((sx) => {
+  const spk = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.85, 0.85), darkTrimMat);
+  spk.position.set(sx, 1.65, -9.8);
+  spk.castShadow = true;
+  const cone = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.28, 0.28, 0.08, 14),
+    new THREE.MeshStandardMaterial({ color: 0x2B2B2B, roughness: 0.6 })
+  );
+  cone.rotation.x = Math.PI / 2;
+  cone.position.set(sx, 1.95, -9.36);
+  scene.add(spk, cone);
+});
+// Stage Lectern / Podium
+const lectern = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.25, 0.65), warmWoodMat);
+lectern.position.set(-2.6, 1.38, -8.5);
+lectern.castShadow = true;
+scene.add(lectern);
+
+// Wooden Book Swap Cart right beside Reading Circle
+const swapCart = new THREE.Group();
+swapCart.position.set(0.5, 0, 5.2);
+const cartBody = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.82, 0.9), warmWoodMat);
+cartBody.position.y = 0.56;
+cartBody.castShadow = true;
+const cartShelf = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.1, 0.72), marigoldMat);
+cartShelf.position.y = 1.02;
+swapCart.add(cartBody, cartShelf);
+scene.add(swapCart);
+addBookStack(0.1, 1.07, 5.2, [0xC4161C, 0xF6F1E7, 0x0B3C49]);
+addBookStack(0.9, 1.07, 5.2, [0xF2B544, 0x141414, 0xC4161C]);
+addWorldLabel('Swap Cart', new THREE.Vector3(0.5, 2.0, 5.2));
+
+// Floor pillows around Reading Circle
+[0, 1, 2, 3, 4, 5].forEach((i) => {
+  const a = (i / 6) * Math.PI * 2;
+  const pillow = new THREE.Mesh(
+    new THREE.BoxGeometry(0.72, 0.2, 0.72),
+    new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0xC4161C : 0xF2B544, roughness: 0.9 })
+  );
+  pillow.position.set(3.8 + Math.cos(a) * 1.9, 0.1, 5.2 + Math.sin(a) * 1.9);
+  pillow.rotation.y = -a;
+  pillow.castShadow = true;
+  scene.add(pillow);
+});
+
+// 3. Bookshelf Room: Staff Picks Island Table, Reading Armchair & Floor Lamp
+const island = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.85, 1.4), warmWoodMat);
+island.position.set(-10.8, 0.425, -4.6);
+island.castShadow = true;
+island.receiveShadow = true;
+scene.add(island);
+addBookStack(-11.7, 0.85, -4.6, [0xC4161C, 0xF2B544, 0xF6F1E7]);
+addBookStack(-10.8, 0.85, -4.6, [0x0B3C49, 0xC4161C]);
+addBookStack(-9.9, 0.85, -4.6, [0xF2B544, 0x0B3C49, 0xF6F1E7, 0x141414]);
+addWorldLabel('Staff Picks', new THREE.Vector3(-10.8, 1.85, -4.6));
+
+// Cozy Corner Armchair + Brass Floor Lamp (Southwest Bookshelf Room)
+const armchair = new THREE.Group();
+armchair.position.set(-18.8, 0, 8.2);
+armchair.rotation.y = Math.PI * 0.75;
+const acSeat = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.5, 1.05), seatMat);
+acSeat.position.y = 0.25;
+const acBack = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.95, 0.26), seatMat);
+acBack.position.set(0, 0.65, -0.4);
+armchair.add(acSeat, acBack);
+scene.add(armchair);
+
+const lampPole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 2.2, 8), darkTrimMat);
+lampPole.position.set(-19.8, 1.1, 7.6);
+const lampShade = new THREE.Mesh(
+  new THREE.ConeGeometry(0.42, 0.45, 10, 1, true),
+  new THREE.MeshStandardMaterial({ color: 0xF2B544, side: THREE.DoubleSide })
+);
+lampShade.position.set(-19.8, 2.25, 7.6);
+scene.add(lampPole, lampShade);
+
+// 4. Reading Cafe: Espresso Barstools, Condiment Station & Magazine Rack
+[13.4, 15.6].forEach((bx) => {
+  const bst = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.72, 12), seatMat);
+  bst.position.set(bx, 0.36, -7.8);
+  bst.castShadow = true;
+  scene.add(bst);
+});
+const condimentBar = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.05, 2.2), woodMat);
+condimentBar.position.set(20.9, 0.525, -4.5);
+condimentBar.castShadow = true;
+scene.add(condimentBar);
+addBookStack(20.9, 1.05, -4.5, [0xF6F1E7, 0xC4161C]);
+
+// Chalkboard A-frame welcome sign by the Cafe archway
+const aFrame = new THREE.Mesh(
+  new THREE.BoxGeometry(0.95, 1.15, 0.14),
+  new THREE.MeshStandardMaterial({ color: 0x1E2528, roughness: 0.85 })
+);
+aFrame.position.set(9.4, 0.58, 6.2);
+aFrame.rotation.y = -0.35;
+aFrame.castShadow = true;
+scene.add(aFrame);
+addWorldLabel('Chai & Reads', new THREE.Vector3(9.4, 1.65, 6.2));
+
+// Tiny warm candle jars on Cafe Tables
+[[12.6, -2.5], [17.6, -2.5], [12.6, 4.2], [17.6, 4.2]].forEach(([cx, cz]) => {
+  const candle = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.08, 0.08, 0.16, 8),
+    new THREE.MeshBasicMaterial({ color: 0xFFE39B })
+  );
+  candle.position.set(cx + 0.52, 0.96, cz + 0.42);
+  scene.add(candle);
 });
 
 // Crimson aisle runner carpet with marigold trim (Lobby -> Main Stage)
@@ -1394,9 +1522,9 @@ function setCameraMode(mode) {
   camButtons.forEach((b) => b.classList.toggle('active', b.dataset.cam === mode));
 
   if (mode === 'eagle') {
-    camera.position.set(0, 62, 26);
-    controls.target.set(0, 0, 0);
-    showToast('Camera: Eagle Eye (Full Campus)');
+    camera.position.set(0, 38, 13);
+    controls.target.set(0, 0, -1);
+    showToast('Camera: Eagle Eye (Overview)');
   } else if (mode === 'screen') {
     camera.position.set(0, 3.6, -2.5);
     controls.target.set(0, 3.8, -12.2);
@@ -1489,9 +1617,9 @@ function walkTo(pos, zoneName = null) {
     if (sitBtn) sitBtn.textContent = 'Sit';
   }
   walkTarget = new THREE.Vector3(
-    Math.max(-38, Math.min(38, pos.x)),
+    Math.max(-21.2, Math.min(21.2, pos.x)),
     0,
-    Math.max(-27, Math.min(28, pos.z))
+    Math.max(-11.8, Math.min(12.3, pos.z))
   );
   targetRing.position.set(walkTarget.x, 0.05, walkTarget.z);
   targetRing.material.opacity = 0.9;
@@ -1547,8 +1675,8 @@ const minimapWrap = document.getElementById('minimap-wrap');
 const minimapRooms = document.getElementById('minimap-rooms');
 const mmMe = document.getElementById('mm-me');
 function worldToMinimap(x, z) {
-  const left = ((x + 38) / 76) * 100;
-  const top = ((z + 27) / 54) * 100;
+  const left = ((x + 22) / 44) * 100;
+  const top = ((z + 13) / 26) * 100;
   return {
     left: Math.max(4, Math.min(96, left)),
     top: Math.max(6, Math.min(94, top))
@@ -1926,9 +2054,9 @@ function animate() {
     }
   }
 
-  // Generous outer campus bounds (walk inside all 3 rooms + huge courtyard!)
-  player.position.x = Math.max(-38, Math.min(38, player.position.x));
-  player.position.z = Math.max(-27, Math.min(28, player.position.z));
+  // Cozy interior bounds (zero empty space, Supermarket Together density!)
+  player.position.x = Math.max(-21.2, Math.min(21.2, player.position.x));
+  player.position.z = Math.max(-11.8, Math.min(12.3, player.position.z));
 
   // Space-key jump physics
   if (!isGrounded || player.position.y > 0) {
