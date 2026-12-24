@@ -8,28 +8,22 @@
 const BOOK_CATALOG = (window.BOOKMARKED_DATA && window.BOOKMARKED_DATA.books) || [];
 
 /* -------------------------------------------------------------------------
-   1. CLUB SECTION DATA (Easy to customize)
+   1. CLUB SECTION DATA
    ------------------------------------------------------------------------- */
 const CURRENTLY_READING_BOOK = {
   title: 'The Shadow Lines',
   author: 'Amitav Ghosh',
-  genre: 'Indian Authors · Literary Fiction',
-  edition: 'BOOKMARKED Winning Pick · December 2026',
   genre: 'Indian Authors, Literary Fiction',
   edition: 'December 2026 Club Selection',
   synopsis:
-    'Spanning Calcutta, Dhaka, and London from the 1930s to the 1980s, Amitav Ghosh’s classic follows a young narrator piecing together the intertwined lives of his family and the enigmatic Tridib—asking what borders really mean when memory refuses to stay inside lines on a map.',
     'Spanning Calcutta, Dhaka, and London from the 1930s to the 1980s, Amitav Ghosh’s classic follows a young narrator piecing together the intertwined lives of his family and Tridib, asking what borders mean when memory refuses to stay inside lines on a map.',
   progressPercent: 68,
-  currentChapter: 'Part II: Going Away · Page 174 of 256',
   currentChapter: 'Part II: Going Away, Page 174 of 256',
   discussionDateISO: '2026-12-20T16:30:00+05:30',
-  discussionVenue: 'School of the Future Seminar Hall · TIU WB',
   discussionVenue: 'School of the Future Seminar Hall, TIU WB',
   questions: [
     {
       q: 'Why does the narrator say Tridib taught him “to use his imagination with precision”?',
-      a: 'Consider how Tridib’s stories about London feel more vivid to the narrator than places he has visited—and how imagination becomes a way of empathizing across time and distance.'
       a: 'Consider how Tridib’s stories about London feel more vivid to the narrator than places he has visited, and how imagination becomes a way of empathizing across time and distance.'
     },
     {
@@ -48,7 +42,6 @@ const EVENTS_DATA = [
     id: 'evt-1',
     status: 'upcoming',
     title: 'Monthly Book Circle: The Shadow Lines',
-    dateLabel: 'Dec 20, 2026 · 4:30 PM',
     dateLabel: 'Dec 20, 2026 at 4:30 PM',
     isoStart: '20261220T163000',
     isoEnd: '20261220T180000',
@@ -58,8 +51,6 @@ const EVENTS_DATA = [
   {
     id: 'evt-2',
     status: 'upcoming',
-    title: 'Blind Date With a Book — Winter Swap',
-    dateLabel: 'Jan 12, 2027 · 3:30 PM',
     title: 'Blind Date With a Book: Winter Swap',
     dateLabel: 'Jan 12, 2027 at 3:30 PM',
     isoStart: '20270112T153000',
@@ -71,7 +62,6 @@ const EVENTS_DATA = [
     id: 'evt-3',
     status: 'upcoming',
     title: 'Verse & Chai: Open-Mic Poetry Evening',
-    dateLabel: 'Jan 28, 2027 · 5:00 PM',
     dateLabel: 'Jan 28, 2027 at 5:00 PM',
     isoStart: '20270128T170000',
     isoEnd: '20270128T190000',
@@ -82,7 +72,6 @@ const EVENTS_DATA = [
     id: 'evt-4',
     status: 'past',
     title: 'Sci-Fi & AI Ethics Roundtable',
-    dateLabel: 'Nov 14, 2026 · 4:00 PM',
     dateLabel: 'Nov 14, 2026 at 4:00 PM',
     isoStart: '20261114T160000',
     isoEnd: '20261114T173000',
@@ -93,7 +82,6 @@ const EVENTS_DATA = [
     id: 'evt-5',
     status: 'past',
     title: 'Inaugural Chapter & Bookmark Craft',
-    dateLabel: 'Oct 04, 2026 · 3:00 PM',
     dateLabel: 'Oct 04, 2026 at 3:00 PM',
     isoStart: '20261004T150000',
     isoEnd: '20261004T170000',
@@ -106,37 +94,30 @@ const READERS_PICKS = [
   {
     book: 'The Palace of Illusions',
     author: 'Chitra Banerjee Divakaruni',
-    member: 'Srijita Roy · 2nd Year CSE',
-    note: 'Retells the Mahabharata entirely through Draupadi’s eyes—fierce, poetic, and impossible to put down during exam breaks.'
     member: 'Srijita Roy, 2nd Year CSE',
     note: 'Retells the Mahabharata entirely through Draupadi’s eyes: fierce, poetic, and impossible to put down during exam breaks.'
   },
   {
     book: 'Klara and the Sun',
     author: 'Kazuo Ishiguro',
-    member: 'Arko Sen · 3rd Year AI & ML',
     member: 'Arko Sen, 3rd Year AI & ML',
     note: 'Quietly devastating sci-fi told by an Artificial Friend. Makes you rethink what it means to truly care.'
   },
   {
     book: 'Tuesdays with Morrie',
     author: 'Mitch Albom',
-    member: 'Neha Sharma · 1st Year BBA',
     member: 'Neha Sharma, 1st Year BBA',
     note: 'A short, warm conversation between a student and his dying professor that resets your priorities.'
   },
   {
     book: 'The Hitchhiker’s Guide to the Galaxy',
     author: 'Douglas Adams',
-    member: 'Kabir Bose · 3rd Year Robotics',
-    note: 'Laugh-out-loud absurdism. Never forget your towel—or this book on a long metro ride.'
     member: 'Kabir Bose, 3rd Year Robotics',
     note: 'Laugh-out-loud absurdism. Never forget your towel, or this book on a long metro ride.'
   },
   {
     book: 'Before the Coffee Gets Cold',
     author: 'Toshikazu Kawaguchi',
-    member: 'Meera Roy · 1st Year Design',
     member: 'Meera Roy, 1st Year Design',
     note: 'A tiny Tokyo café lets you travel back in time, but only until your coffee cools. Pure comfort.'
   }
@@ -145,19 +126,15 @@ const READERS_PICKS = [
 const VOICES_DATA = [
   {
     quote: '“I joined BOOKMARKED just to find book recs, and ended up finding my closest friends on campus.”',
-    author: 'Ananya Sen · 3rd Year, School of the Future',
     author: 'Ananya Sen, 3rd Year, School of the Future',
     accent: false
   },
   {
     quote: '“Our 4 PM chai debates about unreliable narrators are easily the highlight of my week at TIU.”',
-    author: 'Rohan Chatterjee · 2nd Year, AI & ML',
     author: 'Rohan Chatterjee, 2nd Year, AI & ML',
     accent: true
   },
   {
-    quote: '“You never feel pressured to sound academic here—whether you read manga, classics, or thrillers, your voice belongs.”',
-    author: 'Ishita Paul · 2nd Year, Biotechnology',
     quote: '“You never feel pressured to sound academic here: whether you read manga, classics, or thrillers, your voice belongs.”',
     author: 'Ishita Paul, 2nd Year, Biotechnology',
     accent: false
@@ -165,8 +142,6 @@ const VOICES_DATA = [
 ];
 
 const GALLERY_PHOTOS = [
-  { src: 'assets/photos/meeting-1.svg', caption: 'First Chapter Meetup — School of the Future Lawn' },
-  { src: 'assets/photos/meeting-2.svg', caption: 'Blind Date With a Book — Mystery Wraps' },
   { src: 'assets/photos/meeting-1.svg', caption: 'First Chapter Meetup, School of the Future Lawn' },
   { src: 'assets/photos/meeting-2.svg', caption: 'Blind Date With a Book, Mystery Wraps' },
   { src: 'assets/photos/meeting-3.svg', caption: 'Poetry & Chai Evening at TIU' },
@@ -178,8 +153,6 @@ const GALLERY_PHOTOS = [
 const TEAM_MEMBERS = [
   {
     name: 'Ananya Sen',
-    role: 'Club President · Head Librarian',
-    favBook: 'The Shadow Lines — Amitav Ghosh',
     role: 'Club President, Head Librarian',
     favBook: 'The Shadow Lines by Amitav Ghosh',
     quote: '“Every great conversation starts with someone saying: wait, have you read this page?”',
@@ -188,7 +161,6 @@ const TEAM_MEMBERS = [
   {
     name: 'Rohan Chatterjee',
     role: 'Curator of Stacks & Sci-Fi Lead',
-    favBook: 'Dune — Frank Herbert',
     favBook: 'Dune by Frank Herbert',
     quote: '“A good shelf is like a time machine built out of paper and ink.”',
     photo: 'assets/team/member-2.svg'
@@ -196,7 +168,6 @@ const TEAM_MEMBERS = [
   {
     name: 'Meera Roy',
     role: 'Design & Zine Editor',
-    favBook: 'The Sun and Her Flowers — Rupi Kaur',
     favBook: 'The Sun and Her Flowers by Rupi Kaur',
     quote: '“Bookmarks are tiny love letters we leave for our future selves.”',
     photo: 'assets/team/member-3.svg'
@@ -204,7 +175,6 @@ const TEAM_MEMBERS = [
   {
     name: 'Arjun Das',
     role: 'Events & Community Coordinator',
-    favBook: 'Atomic Habits — James Clear',
     favBook: 'Atomic Habits by James Clear',
     quote: '“Good books bring us together; brighter conversations keep us coming back.”',
     photo: 'assets/team/member-4.svg'
@@ -268,7 +238,7 @@ const SoundFX = {
 };
 
 /* -------------------------------------------------------------------------
-   3. INTRO ANIMATION (3D Book -> Plain Endpaper -> Pages -> Ribbon Portal)
+   3. INTRO ANIMATION (CSS 3D Book -> Plain Endpaper -> Pages -> Ribbon Portal)
    ------------------------------------------------------------------------- */
 function initIntroAnimation() {
   const overlay = document.getElementById('intro-overlay');
@@ -287,7 +257,7 @@ function initIntroAnimation() {
   const skipBtn = document.getElementById('skip-intro-btn');
   const replayBtn = document.getElementById('replay-intro-btn');
 
-  if (!overlay) return;
+  if (!overlay || !bookWrapper) return;
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isCoarse = window.matchMedia('(pointer: coarse)').matches;
@@ -302,9 +272,13 @@ function initIntroAnimation() {
     document.body.classList.remove('intro-locked');
     if (mainEl) {
       mainEl.classList.remove('portal-revealing');
-      gsap.set(mainEl, { clearProps: 'clipPath,visibility' });
+      if (typeof gsap !== 'undefined') gsap.set(mainEl, { clearProps: 'clipPath,visibility' });
+      else mainEl.style.visibility = '';
     }
-    if (header) gsap.set(header, { clearProps: 'transform,opacity,visibility' });
+    if (header) {
+      if (typeof gsap !== 'undefined') gsap.set(header, { clearProps: 'transform,opacity,visibility' });
+      else header.style.visibility = '';
+    }
     if (window.ScrollTrigger) ScrollTrigger.refresh();
   };
 
@@ -313,6 +287,8 @@ function initIntroAnimation() {
     if (introTl) introTl.kill();
     if (floatTween) floatTween.kill();
     clearTimeout(autoOpenTimer);
+    if (typeof gsap === 'undefined') return;
+
     if (mainEl) {
       mainEl.classList.remove('portal-revealing');
       gsap.set(mainEl, { visibility: 'hidden', clearProps: 'clipPath' });
@@ -358,30 +334,14 @@ function initIntroAnimation() {
     }
 
     const shiftX = window.innerWidth < 680 ? 64 : 135;
-
     introTl = gsap.timeline({ onComplete: unlockAndHide });
 
     introTl
       .to(promptEl, { opacity: 0, duration: 0.25 }, 0)
-      .to(bookWrapper, {
-        y: -10,
-        rotationX: 0,
-        rotationY: 0,
-        scale: 1.07,
-        duration: 0.75,
-        ease: 'power2.inOut'
-      }, 0)
+      .to(bookWrapper, { y: -10, rotationX: 0, rotationY: 0, scale: 1.07, duration: 0.75, ease: 'power2.inOut' }, 0)
       .to(bottomRibbon, { opacity: 0, y: -12, duration: 0.35 }, 0.8)
-      .to(coverAssembly, {
-        rotationY: -170,
-        duration: 1.0,
-        ease: 'power3.inOut'
-      }, 0.8)
-      .to(bookEl, {
-        x: shiftX,
-        duration: 1.0,
-        ease: 'power3.inOut'
-      }, 0.8)
+      .to(coverAssembly, { rotationY: -170, duration: 1.0, ease: 'power3.inOut' }, 0.8)
+      .to(bookEl, { x: shiftX, duration: 1.0, ease: 'power3.inOut' }, 0.8)
       .to(page1, { rotationY: -162, filter: 'blur(1px)', duration: 0.32, ease: 'power2.inOut' }, 1.8)
       .to(page1, { filter: 'blur(0px)', duration: 0.14 }, 2.12)
       .to(page2, { rotationY: -158, filter: 'blur(1px)', duration: 0.32, ease: 'power2.inOut' }, 2.0)
@@ -403,11 +363,7 @@ function initIntroAnimation() {
       .fromTo(
         mainEl,
         { clipPath: 'polygon(49% 38%, 51% 38%, 51% 56%, 50% 52%, 49% 56%)' },
-        {
-          clipPath: 'polygon(-5% -5%, 105% -5%, 105% 115%, 50% 100%, -5% 115%)',
-          duration: 1.05,
-          ease: 'power3.inOut'
-        },
+        { clipPath: 'polygon(-5% -5%, 105% -5%, 105% 115%, 50% 100%, -5% 115%)', duration: 1.05, ease: 'power3.inOut' },
         3.82
       )
       .to(overlay, { opacity: 0, duration: 0.4, ease: 'power2.out' }, 4.85)
@@ -433,14 +389,7 @@ function initIntroAnimation() {
       return;
     }
 
-    floatTween = gsap.to(bookWrapper, {
-      y: -12,
-      duration: 1.7,
-      yoyo: true,
-      repeat: -1,
-      ease: 'sine.inOut'
-    });
-
+    floatTween = gsap.to(bookWrapper, { y: -12, duration: 1.7, yoyo: true, repeat: -1, ease: 'sine.inOut' });
     autoOpenTimer = setTimeout(runOpenSequence, 2500);
   };
 
@@ -452,12 +401,14 @@ function initIntroAnimation() {
     }
   });
 
-  skipBtn.addEventListener('click', () => {
-    clearTimeout(autoOpenTimer);
-    if (floatTween) floatTween.kill();
-    if (introTl) introTl.kill();
-    unlockAndHide();
-  });
+  if (skipBtn) {
+    skipBtn.addEventListener('click', () => {
+      clearTimeout(autoOpenTimer);
+      if (floatTween) floatTween.kill();
+      if (introTl) introTl.kill();
+      unlockAndHide();
+    });
+  }
 
   if (replayBtn) {
     replayBtn.addEventListener('click', () => {
@@ -470,45 +421,20 @@ function initIntroAnimation() {
 }
 
 /* -------------------------------------------------------------------------
-   4. HERO INTERACTIVE TILT & FLOATING DECOR
+   4. HERO INTERACTIVE FLOAT
    ------------------------------------------------------------------------- */
 function initHeroInteractive() {
   const stage = document.getElementById('hero-books-stage');
-  const hero = document.getElementById('home');
-  const decors = document.querySelectorAll('.hero-float-decor');
-  if (!stage || !hero) return;
+  if (!stage) return;
   if (window.matchMedia('(pointer: coarse), (prefers-reduced-motion: reduce)').matches) return;
 
   if (typeof gsap !== 'undefined') {
-    gsap.to(stage, {
-      y: -4,
-      duration: 3.0,
-      yoyo: true,
-      repeat: -1,
-      ease: 'sine.inOut'
-    });
+    gsap.to(stage, { y: -4, duration: 3.0, yoyo: true, repeat: -1, ease: 'sine.inOut' });
   }
-
-  hero.addEventListener('mousemove', (e) => {
-    const rect = hero.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    stage.style.transform = `perspective(900px) rotateY(${x * 9}deg) rotateX(${-y * 6}deg)`;
-
-    decors.forEach((el) => {
-      const depth = Number(el.dataset.depth || 20);
-      el.style.transform = `translate(${x * depth}px, ${y * depth}px)`;
-    });
-  }, { passive: true });
-
-  hero.addEventListener('mouseleave', () => {
-    stage.style.transform = 'perspective(900px) rotateY(0deg) rotateX(0deg)';
-    decors.forEach((el) => { el.style.transform = 'translate(0, 0)'; });
-  });
 }
 
 /* -------------------------------------------------------------------------
-   5. INTERACTIVE LIBRARY SHELF (32 Books, 3D Centre Pop, Inertia, Filter, Detail View)
+   5. INTERACTIVE LIBRARY SHELF
    ------------------------------------------------------------------------- */
 let activeBookList = [...BOOK_CATALOG];
 let activeCenteredIdx = 0;
@@ -544,7 +470,6 @@ function initInteractiveShelf() {
     spotBox.classList.add('fading');
     setTimeout(() => {
       spotGenre.textContent = book.genre;
-      spotRating.textContent = `★ ${book.rating}`;
       spotRating.textContent = `${book.rating} / 5`;
       spotTitle.textContent = book.title;
       spotAuthor.textContent = `by ${book.author}`;
@@ -572,13 +497,9 @@ function initInteractiveShelf() {
     });
 
     activeCenteredIdx = closestIdx;
-
     bookButtons.forEach((btn, idx) => {
       btn.classList.toggle('is-centered', idx === closestIdx);
-      btn.classList.toggle('lean-left', idx === closestIdx - 1);
-      btn.classList.toggle('lean-right', idx === closestIdx + 1);
     });
-
     updateSpotlight(activeBookList[closestIdx]);
   };
 
@@ -587,17 +508,11 @@ function initInteractiveShelf() {
     const btn = bookButtons[clamped];
     if (!btn) return;
     const targetLeft = btn.offsetLeft - viewport.clientWidth / 2 + btn.offsetWidth / 2;
-    viewport.scrollTo({
-      left: Math.max(0, targetLeft),
-      behavior: smooth ? 'smooth' : 'auto'
-    });
+    viewport.scrollTo({ left: Math.max(0, targetLeft), behavior: smooth ? 'smooth' : 'auto' });
   };
 
   const renderShelf = (genre) => {
-    activeBookList = genre === 'All'
-      ? [...BOOK_CATALOG]
-      : BOOK_CATALOG.filter((b) => b.genre === genre);
-
+    activeBookList = genre === 'All' ? [...BOOK_CATALOG] : BOOK_CATALOG.filter((b) => b.genre === genre);
     track.innerHTML = '';
     lastSpotlightId = '';
 
@@ -628,9 +543,8 @@ function initInteractiveShelf() {
       `;
 
       btn.addEventListener('click', () => {
-        if (idx === activeCenteredIdx) {
-          openBookDetail(idx);
-        } else {
+        if (idx === activeCenteredIdx) openBookDetail(idx);
+        else {
           scrollToBookIndex(idx, true);
           setTimeout(() => openBookDetail(idx), 260);
         }
@@ -640,8 +554,6 @@ function initInteractiveShelf() {
     });
 
     bookButtons = [...track.querySelectorAll('.shelf-book-3d')];
-
-    // Re-centre middle matching book immediately so there's never empty space
     const midIdx = Math.floor(bookButtons.length / 2);
     requestAnimationFrame(() => {
       scrollToBookIndex(midIdx, false);
@@ -649,20 +561,14 @@ function initInteractiveShelf() {
     });
   };
 
-  // Inertia loop for drag & wheel
   const runInertia = () => {
-    if (Math.abs(velocity) < 0.4) {
-      inertiaRaf = null;
-      return;
-    }
+    if (Math.abs(velocity) < 0.4) { inertiaRaf = null; return; }
     viewport.scrollLeft += velocity;
     velocity *= 0.92;
     inertiaRaf = requestAnimationFrame(runInertia);
   };
 
   viewport.addEventListener('scroll', updateCenteredBook, { passive: true });
-
-  // Mouse wheel horizontal scroll with inertia
   viewport.addEventListener('wheel', (e) => {
     if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
       const atStart = viewport.scrollLeft <= 2 && e.deltaY < 0;
@@ -675,7 +581,6 @@ function initInteractiveShelf() {
     }
   }, { passive: false });
 
-  // Pointer drag with inertia
   viewport.addEventListener('mousedown', (e) => {
     isDragging = true;
     viewport.classList.add('dragging');
@@ -698,26 +603,17 @@ function initInteractiveShelf() {
     if (!isDragging) return;
     isDragging = false;
     viewport.classList.remove('dragging');
-    if (Math.abs(velocity) > 1 && !inertiaRaf) {
-      inertiaRaf = requestAnimationFrame(runInertia);
-    }
+    if (Math.abs(velocity) > 1 && !inertiaRaf) inertiaRaf = requestAnimationFrame(runInertia);
   });
 
-  // Keyboard arrow navigation
   viewport.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight') {
-      e.preventDefault();
-      scrollToBookIndex(activeCenteredIdx + 1, true);
-    } else if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      scrollToBookIndex(activeCenteredIdx - 1, true);
-    }
+    if (e.key === 'ArrowRight') { e.preventDefault(); scrollToBookIndex(activeCenteredIdx + 1, true); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); scrollToBookIndex(activeCenteredIdx - 1, true); }
   });
 
   if (prevBtn) prevBtn.addEventListener('click', () => scrollToBookIndex(activeCenteredIdx - 1, true));
   if (nextBtn) nextBtn.addEventListener('click', () => scrollToBookIndex(activeCenteredIdx + 1, true));
 
-  // Genre filter tabs
   const activateGenreChip = (genre) => {
     tabs.forEach((t) => {
       const match = t.dataset.genre === genre;
@@ -739,7 +635,7 @@ function initInteractiveShelf() {
 }
 
 /* -------------------------------------------------------------------------
-   6. SHARED-ELEMENT BOOK DETAIL OVERLAY
+   6. BOOK DETAIL OVERLAY
    ------------------------------------------------------------------------- */
 let detailIndex = 0;
 let lastFocusedEl = null;
@@ -756,13 +652,10 @@ function openBookDetail(idx) {
     const book = activeBookList[detailIndex];
     document.getElementById('detail-title').textContent = book.title;
     document.getElementById('detail-author').textContent = `by ${book.author}`;
-    document.getElementById('detail-rating').textContent = `★ ${book.rating} / 5.0`;
     document.getElementById('detail-rating').textContent = `${book.rating} / 5.0`;
     document.getElementById('detail-review').textContent = `“${book.review}”`;
     document.getElementById('detail-recommender').textContent = `Recommended by ${book.recommendedBy}`;
-
-    const tagsEl = document.getElementById('detail-tags');
-    tagsEl.innerHTML = `<span class="detail-tag">${book.genre}</span><span class="detail-tag">TIU Club Pick</span>`;
+    document.getElementById('detail-tags').innerHTML = `<span class="detail-tag">${book.genre}</span><span class="detail-tag">TIU Club Pick</span>`;
 
     const coverCard = document.getElementById('detail-cover-card');
     coverCard.style.backgroundColor = book.spineColor;
@@ -779,10 +672,7 @@ function openBookDetail(idx) {
       mini.className = 'detail-mini-spine';
       mini.style.backgroundColor = b.spineColor;
       mini.setAttribute('aria-label', b.title);
-      mini.addEventListener('click', () => {
-        detailIndex = i;
-        renderDetailContent();
-      });
+      mini.addEventListener('click', () => { detailIndex = i; renderDetailContent(); });
       stackEl.appendChild(mini);
     });
   };
@@ -823,31 +713,7 @@ function initBookDetailOverlay() {
 }
 
 /* -------------------------------------------------------------------------
-   7. HOW IT WORKS (Fanned Cards Scroll & Hover Wiggle)
-   ------------------------------------------------------------------------- */
-function initHowItWorks() {
-  const cards = document.querySelectorAll('.how-card');
-  if (!cards.length) return;
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (prefersReduced || typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
-
-  gsap.from(cards, {
-    y: 24,
-    opacity: 0,
-    stagger: 0.1,
-    duration: 0.9,
-    ease: 'power2.out',
-    clearProps: 'transform,opacity',
-    scrollTrigger: {
-      trigger: '.how-cards-fan',
-      start: 'top 84%',
-      once: true
-    }
-  });
-}
-
-/* -------------------------------------------------------------------------
-   8. GENRE SHOWCASE (Giant Anton Words -> Script/Marigold + 3 Floating Covers)
+   7. GENRE SHOWCASE
    ------------------------------------------------------------------------- */
 function initGenreShowcase() {
   const words = [...document.querySelectorAll('.genre-word-item')];
@@ -858,12 +724,11 @@ function initGenreShowcase() {
 
   const showGenreCovers = (genre) => {
     words.forEach((w) => w.classList.toggle('is-active', w.dataset.genre === genre));
-
     const matches = BOOK_CATALOG.filter((b) => b.genre === genre).slice(0, 3);
     const positions = [
-      { top: '0px', left: '10px', rot: '-8deg' },
-      { top: '90px', left: '165px', rot: '7deg' },
-      { top: '215px', left: '45px', rot: '-4deg' }
+      { top: '0px', left: '10px' },
+      { top: '90px', left: '165px' },
+      { top: '215px', left: '45px' }
     ];
 
     coversWrap.innerHTML = '';
@@ -873,19 +738,14 @@ function initGenreShowcase() {
       el.className = 'floating-genre-cover';
       el.style.top = pos.top;
       el.style.left = pos.left;
-      el.style.transform = `rotate(${pos.rot})`;
       el.style.backgroundColor = book.spineColor;
       el.style.color = book.textColor;
       el.innerHTML = `
-        <span style="font-size:0.62rem; font-weight:800; text-transform:uppercase;">${book.genre}</span>
+        <span style="font-size:0.62rem; font-weight:700; text-transform:uppercase;">${book.genre}</span>
         <h4>${book.title}</h4>
         <span style="font-size:0.74rem; font-weight:600;">${book.author}</span>
       `;
       coversWrap.appendChild(el);
-
-      if (typeof gsap !== 'undefined') {
-        gsap.fromTo(el, { scale: 0.75, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, delay: i * 0.06, ease: 'back.out(1.6)' });
-      }
     });
   };
 
@@ -906,36 +766,17 @@ function initGenreShowcase() {
       words.forEach((w) => {
         const r = w.getBoundingClientRect();
         const d = Math.abs(r.top + r.height / 2 - midY);
-        if (d < bestDist) {
-          bestDist = d;
-          best = w;
-        }
+        if (d < bestDist) { bestDist = d; best = w; }
       });
-      if (best && !best.classList.contains('is-active')) {
-        showGenreCovers(best.dataset.genre);
-      }
+      if (best && !best.classList.contains('is-active')) showGenreCovers(best.dataset.genre);
     }, { passive: true });
-  }
-
-  // Scroll parallax on floating covers
-  if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
-    gsap.to(coversWrap, {
-      y: -55,
-      ease: 'none',
-      scrollTrigger: {
-        trigger: '#genres',
-        start: 'top bottom',
-        end: 'bottom top',
-        scrub: true
-      }
-    });
   }
 
   showGenreCovers('Horror');
 }
 
 /* -------------------------------------------------------------------------
-   9. CURRENTLY READING, EVENTS, PICKS, VOICES, GALLERY, TEAM, JOIN FORM
+   8. CURRENTLY READING, EVENTS, PICKS, VOICES, GALLERY, TEAM, JOIN FORM
    ------------------------------------------------------------------------- */
 function initReadingDesk() {
   const container = document.getElementById('reading-desk-scene');
@@ -965,7 +806,7 @@ function initReadingDesk() {
           <h3>${book.title}</h3>
           <p style="margin:6px 0 0; font-style:italic; opacity:0.9;">${book.author}</p>
         </div>
-        <span style="font-size:0.75rem; font-weight:800;">BOOKMARKED CLUB PICK</span>
+        <span style="font-size:0.75rem; font-weight:700;">BOOKMARKED CLUB PICK</span>
       </div>
 
       <div>
@@ -1058,10 +899,8 @@ function initEventsBoard() {
       const card = document.createElement('article');
       card.className = 'pinned-card';
       card.innerHTML = `
-        <div class="pin-dot" aria-hidden="true"></div>
         <span class="event-date-tag">${evt.dateLabel}</span>
         <h3>${evt.title}</h3>
-        <p style="font-size:0.86rem; font-weight:700; color:var(--teal); margin:0 0 0.75rem;">📍 ${evt.venue}</p>
         <p class="event-venue">${evt.venue}</p>
         <p style="margin:0; font-size:0.94rem;">${evt.topic}</p>
       `;
@@ -1100,7 +939,6 @@ function initReadersPicks() {
       <h3 class="pick-book">${pick.book}</h3>
       <p class="pick-author">by ${pick.author}</p>
       <p style="margin:0 0 1.1rem;">“${pick.note}”</p>
-      <span class="pick-member">— ${pick.member}</span>
       <span class="pick-member">${pick.member}</span>
     `;
     carousel.appendChild(card);
@@ -1136,7 +974,6 @@ function initVoices() {
     const card = document.createElement('article');
     card.className = `voice-bubble-card reveal-up${item.accent ? ' accent-red' : ''}`;
     card.innerHTML = `
-      <div class="voice-dots" aria-hidden="true">• • •</div>
       <div class="voice-dots" aria-hidden="true">•••</div>
       <blockquote class="voice-quote">${item.quote}</blockquote>
       <div class="voice-author">${item.author}</div>
@@ -1261,10 +1098,10 @@ function initJoinForm() {
       feedback.textContent = `Success! Welcome to BOOKMARKED, ${data.name}. Your library card is stamped.`;
       feedback.classList.add('is-success');
       if (typeof gsap !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        gsap.fromTo(stamp, { opacity: 0, scale: 2.6, rotation: -22 }, { opacity: 1, scale: 1, rotation: -12, duration: 0.45, ease: 'back.out(1.7)' });
+        gsap.fromTo(stamp, { opacity: 0, scale: 2.6 }, { opacity: 1, scale: 1, duration: 0.45, ease: 'power2.out' });
       } else {
         stamp.style.opacity = '1';
-        stamp.style.transform = 'rotate(-12deg) scale(1)';
+        stamp.style.transform = 'scale(1)';
       }
       form.reset();
     }
@@ -1272,7 +1109,7 @@ function initJoinForm() {
 }
 
 /* -------------------------------------------------------------------------
-   10. NAVIGATION, SCROLL BOOKMARK, STATS & CURSOR
+   9. NAVIGATION, SCROLL BOOKMARK, STATS & CURSOR
    ------------------------------------------------------------------------- */
 function initNavigationAndProgress() {
   const navToggle = document.getElementById('nav-toggle');
@@ -1388,7 +1225,7 @@ function initCustomCursor() {
 }
 
 /* -------------------------------------------------------------------------
-   11. BOOTSTRAP
+   10. BOOTSTRAP
    ------------------------------------------------------------------------- */
 document.addEventListener('DOMContentLoaded', () => {
   if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
@@ -1400,7 +1237,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initHeroInteractive();
   initInteractiveShelf();
   initBookDetailOverlay();
-  initHowItWorks();
   initGenreShowcase();
   initReadingDesk();
   initEventsBoard();
