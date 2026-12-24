@@ -408,6 +408,7 @@ const darkTrimMat = new THREE.MeshStandardMaterial({ color: 0x141414, roughness:
 const woodMat = new THREE.MeshStandardMaterial({ color: 0x70482E, roughness: 0.78 });
 const warmWoodMat = new THREE.MeshStandardMaterial({ color: 0x8F5E38, roughness: 0.74 });
 const marigoldMat = new THREE.MeshStandardMaterial({ color: 0xF2B544, roughness: 0.58 });
+const seatMat = new THREE.MeshStandardMaterial({ color: 0xC4161C, roughness: 0.72 });
 
 function addWall(x, y, z, w, h, d, mat = wallMat) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
@@ -827,7 +828,6 @@ registerInteractive(screenFace, 'Main Screen (Click to switch slide)', () => {
 });
 
 // Auditorium Seats (3 rows x 6 chairs)
-const seatMat = new THREE.MeshStandardMaterial({ color: 0xC4161C, roughness: 0.72 });
 for (let row = 0; row < 3; row++) {
   const z = -4.2 + row * 1.9;
   for (let col = 0; col < 6; col++) {
