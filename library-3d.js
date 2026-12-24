@@ -485,6 +485,135 @@ addWall(8, 1.9, 7.6, 0.35, 3.8, 5.2, wallCreamMat);
 addWall(8, 3.6, 1.9, 0.4, 0.5, 6.4, marigoldMat);
 addWorldLabel('READING CAFE', new THREE.Vector3(8, 4.2, 1.9), 'room-sign');
 
+// --- ARCHITECTURAL CAMPUS POLISH: COURTYARD, RUNNER, WINDOWS, LADDER, LAMPS & PLANTS ---
+// Exterior dark-teal courtyard terrace around the 3-room building
+const terrace = new THREE.Mesh(
+  new THREE.BoxGeometry(50, 0.35, 34),
+  new THREE.MeshStandardMaterial({ color: 0x09242C, roughness: 0.92 })
+);
+terrace.position.set(0, -0.68, -0.5);
+terrace.receiveShadow = true;
+scene.add(terrace);
+
+// Crimson aisle runner carpet with marigold trim (Lobby -> Main Stage)
+const runner = new THREE.Mesh(
+  new THREE.BoxGeometry(2.6, 0.03, 16.5),
+  new THREE.MeshStandardMaterial({ color: 0x8F151A, roughness: 0.94 })
+);
+runner.position.set(0, 0.015, 2.2);
+runner.receiveShadow = true;
+scene.add(runner);
+
+const runnerTrimL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.035, 16.5), marigoldMat);
+runnerTrimL.position.set(-1.3, 0.016, 2.2);
+const runnerTrimR = runnerTrimL.clone();
+runnerTrimR.position.x = 1.3;
+scene.add(runnerTrimL, runnerTrimR);
+
+// Framed warm-lit library windows on north wall (Bookshelf Room)
+const windowGlassMat = new THREE.MeshBasicMaterial({ color: 0xFBE4B0 });
+[-18.8, -11.4].forEach((wx) => {
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(2.1, 2.4, 0.18), darkTrimMat);
+  frame.position.set(wx, 2.8, -12.92);
+  const pane = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 2.05), windowGlassMat);
+  pane.position.set(wx, 2.8, -12.82);
+  const barV = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.05, 0.08), darkTrimMat);
+  barV.position.set(wx, 2.8, -12.8);
+  const barH = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.08, 0.08), darkTrimMat);
+  barH.position.set(wx, 2.8, -12.8);
+  scene.add(frame, pane, barV, barH);
+});
+
+// Stylized low-poly potted plants & courtyard trees
+function addPlant(x, z, scale = 1) {
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+  g.scale.setScalar(scale);
+  const pot = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.36, 0.28, 0.52, 8),
+    new THREE.MeshStandardMaterial({ color: 0xB85D3B, roughness: 0.8 })
+  );
+  pot.position.y = 0.26;
+  pot.castShadow = true;
+  const trunk = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.09, 0.11, 0.7, 6),
+    woodMat
+  );
+  trunk.position.y = 0.76;
+  const foliage1 = new THREE.Mesh(
+    new THREE.DodecahedronGeometry(0.56, 0),
+    new THREE.MeshStandardMaterial({ color: 0x2F6F4E, roughness: 0.85 })
+  );
+  foliage1.position.y = 1.38;
+  foliage1.castShadow = true;
+  const foliage2 = new THREE.Mesh(
+    new THREE.DodecahedronGeometry(0.36, 0),
+    new THREE.MeshStandardMaterial({ color: 0x3D8A61, roughness: 0.85 })
+  );
+  foliage2.position.set(0.28, 1.65, -0.1);
+  foliage2.castShadow = true;
+  g.add(pot, trunk, foliage1, foliage2);
+  scene.add(g);
+}
+addPlant(-6.6, 11.4, 1.0);
+addPlant(6.6, 11.4, 1.0);
+addPlant(-20.4, 8.6, 0.95);
+addPlant(20.4, 8.6, 0.95);
+addPlant(20.2, -9.2, 0.95);
+addPlant(-9.8, -10.8, 0.9);
+
+// Warm hanging pendant lamps (Cafe + Bookshelf study tables + Check-in)
+function addPendantLamp(x, z, height = 4.6) {
+  const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.6, 6), darkTrimMat);
+  cord.position.set(x, height + 0.8, z);
+  const shade = new THREE.Mesh(
+    new THREE.ConeGeometry(0.46, 0.36, 12, 1, true),
+    new THREE.MeshStandardMaterial({ color: 0xC99738, roughness: 0.4, metalness: 0.5, side: THREE.DoubleSide })
+  );
+  shade.position.set(x, height, z);
+  const bulb = new THREE.Mesh(
+    new THREE.SphereGeometry(0.14, 10, 10),
+    new THREE.MeshBasicMaterial({ color: 0xFFE6A3 })
+  );
+  bulb.position.set(x, height - 0.14, z);
+  scene.add(cord, shade, bulb);
+}
+addPendantLamp(-14.8, -3.2, 4.3);
+addPendantLamp(-14.8, 1.4, 4.3);
+addPendantLamp(-14.8, 5.8, 4.3);
+addPendantLamp(12.6, -2.5, 4.2);
+addPendantLamp(17.6, -2.5, 4.2);
+addPendantLamp(12.6, 4.2, 4.2);
+addPendantLamp(17.6, 4.2, 4.2);
+addPendantLamp(-2.2, 9.2, 4.2);
+
+// Warm string-light fairy bulbs over the Cafe archway
+for (let i = 0; i < 6; i++) {
+  const bulb = new THREE.Mesh(
+    new THREE.SphereGeometry(0.09, 8, 8),
+    new THREE.MeshBasicMaterial({ color: 0xFFD984 })
+  );
+  bulb.position.set(8.05, 3.3, -0.7 + i * 1.05);
+  scene.add(bulb);
+}
+
+// Floating warm dust / sunbeam motes across Bookshelf Room & Reading Cafe
+const moteCount = 60;
+const motePositions = new Float32Array(moteCount * 3);
+for (let i = 0; i < moteCount; i++) {
+  const inCafe = i % 2 === 0;
+  motePositions[i * 3] = (inCafe ? 15 : -15) + (Math.random() - 0.5) * 11;
+  motePositions[i * 3 + 1] = 0.8 + Math.random() * 4.2;
+  motePositions[i * 3 + 2] = -2 + (Math.random() - 0.5) * 14;
+}
+const moteGeo = new THREE.BufferGeometry();
+moteGeo.setAttribute('position', new THREE.BufferAttribute(motePositions, 3));
+const dustMotes = new THREE.Points(
+  moteGeo,
+  new THREE.PointsMaterial({ color: 0xFFE6A3, size: 0.11, transparent: true, opacity: 0.65 })
+);
+scene.add(dustMotes);
+
 // --- C. MAIN HALL: STAGE + INTERACTIVE MULTI-SLIDE SCREEN ---
 const stage = new THREE.Mesh(new THREE.BoxGeometry(12.6, 0.75, 4.6), darkTrimMat);
 stage.position.set(0, 0.375, -10.2);
@@ -788,6 +917,23 @@ createTable('study-1', 'Study Table 1', 'Bookshelf Room', -14.8, -3.2, false);
 createTable('study-2', 'Study Table 2', 'Bookshelf Room', -14.8, 1.4, false);
 createTable('study-3', 'Study Table 3', 'Bookshelf Room', -14.8, 5.8, false);
 
+// Rolling wooden library ladder leaning against the North Bookshelf
+const ladderGroup = new THREE.Group();
+ladderGroup.position.set(-13.1, 0, -10.55);
+ladderGroup.rotation.x = -0.22;
+const railGeo = new THREE.BoxGeometry(0.1, 3.9, 0.1);
+const railL = new THREE.Mesh(railGeo, warmWoodMat);
+railL.position.set(-0.32, 1.95, 0);
+const railR = railL.clone();
+railR.position.x = 0.32;
+ladderGroup.add(railL, railR);
+for (let r = 0; r < 6; r++) {
+  const rung = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.07, 0.09), marigoldMat);
+  rung.position.set(0, 0.5 + r * 0.56, 0);
+  ladderGroup.add(rung);
+}
+scene.add(ladderGroup);
+
 // --- G. EAST WING: READING CAFE ---
 addWorldLabel('East Wing · Reading Cafe', new THREE.Vector3(15, 4.4, -10.5), 'room-sign');
 
@@ -807,11 +953,36 @@ const counterTop = new THREE.Mesh(
 counterTop.position.set(15, 1.18, -9.2);
 scene.add(counterTop);
 
-// Espresso Machine
+// Espresso Machine + Rising Steam Particles
 const machine = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.75, 0.7), new THREE.MeshStandardMaterial({ color: 0xC4161C, metalness: 0.35, roughness: 0.35 }));
 machine.position.set(13.2, 1.62, -9.2);
 machine.castShadow = true;
 scene.add(machine);
+
+const steamPuffs = [];
+const steamMat = new THREE.MeshBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.35 });
+for (let i = 0; i < 4; i++) {
+  const puff = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), steamMat.clone());
+  puff.position.set(13.2 + (Math.random() - 0.5) * 0.25, 2.05 + i * 0.3, -9.2);
+  scene.add(puff);
+  steamPuffs.push({ mesh: puff, offset: i * 0.45 });
+}
+
+// Glass Pastry Display Case with tiny pastries
+const pastryCase = new THREE.Mesh(
+  new THREE.BoxGeometry(1.8, 0.65, 0.9),
+  new THREE.MeshStandardMaterial({ color: 0xE6F7FF, transparent: true, opacity: 0.38, roughness: 0.1 })
+);
+pastryCase.position.set(16.6, 1.56, -9.2);
+scene.add(pastryCase);
+[0xD98A46, 0xF2B544, 0x7A3E2B].forEach((col, i) => {
+  const pastry = new THREE.Mesh(
+    new THREE.BoxGeometry(0.32, 0.16, 0.32),
+    new THREE.MeshStandardMaterial({ color: col, roughness: 0.75 })
+  );
+  pastry.position.set(16.1 + i * 0.48, 1.32, -9.2);
+  scene.add(pastry);
+});
 
 // Wall Menu Board
 const menuBoard = new THREE.Mesh(
@@ -1324,15 +1495,56 @@ avatarBtn?.addEventListener('click', () => {
   }
 });
 
-// Dock navigation buttons
-document.querySelectorAll('.dock-btn[data-goto]').forEach((btn) => {
+// Dock & minimap navigation buttons
+document.querySelectorAll('[data-goto]').forEach((btn) => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.dock-btn[data-goto]').forEach((b) => b.classList.remove('active'));
-    btn.classList.add('active');
+    const matchDock = document.querySelector(`.dock-btn[data-goto="${btn.dataset.goto}"]`);
+    if (matchDock) matchDock.classList.add('active');
     const spot = DOCK_SPOTS[btn.dataset.goto];
     if (spot) walkTo(spot.pos, spot.label);
   });
 });
+
+// Minimap live sync helpers
+const minimapWrap = document.getElementById('minimap-wrap');
+const minimapRooms = document.getElementById('minimap-rooms');
+const mmMe = document.getElementById('mm-me');
+function worldToMinimap(x, z) {
+  const left = ((x + 22) / 44) * 100;
+  const top = ((z + 13) / 26) * 100;
+  return {
+    left: Math.max(4, Math.min(96, left)),
+    top: Math.max(6, Math.min(94, top))
+  };
+}
+function updateMinimap() {
+  if (!minimapRooms || !mmMe) return;
+  const mePos = worldToMinimap(player.position.x, player.position.z);
+  mmMe.style.left = `${mePos.left}%`;
+  mmMe.style.top = `${mePos.top}%`;
+
+  minimapRooms.querySelectorAll('.mm-dot.peer, .mm-dot.book').forEach((d) => d.remove());
+
+  peerMeshes.forEach((entry) => {
+    const d = document.createElement('span');
+    d.className = 'mm-dot peer';
+    const p = worldToMinimap(entry.avatar.position.x, entry.avatar.position.z);
+    d.style.left = `${p.left}%`;
+    d.style.top = `${p.top}%`;
+    minimapRooms.appendChild(d);
+  });
+
+  tables.forEach((t) => {
+    if (!t.placedBook) return;
+    const d = document.createElement('span');
+    d.className = 'mm-dot book';
+    const p = worldToMinimap(t.pos.x, t.pos.z);
+    d.style.left = `${p.left}%`;
+    d.style.top = `${p.top}%`;
+    minimapRooms.appendChild(d);
+  });
+}
 
 // Calls (real Jitsi Meet room) + Mic toggle
 function openCallModal(zoneName) {
@@ -1451,6 +1663,38 @@ window.addEventListener('keydown', (e) => {
   if (e.key === '2') setCameraMode('eagle');
   if (e.key === '3') setCameraMode('screen');
   if (e.key === '4') setCameraMode('person');
+  if (e.code === 'KeyC' && chatDrawer) {
+    chatDrawer.hidden = !chatDrawer.hidden;
+    if (!chatDrawer.hidden) chatInput?.focus();
+  }
+  if (e.code === 'KeyM' && micBtn) micBtn.click();
+  if (e.code === 'Tab' && minimapWrap) {
+    e.preventDefault();
+    minimapWrap.style.display = minimapWrap.style.display === 'none' ? '' : 'none';
+  }
+  if (e.code === 'KeyE') {
+    // Interact with nearest table/counter/desk/board
+    const targets = [
+      { pos: new THREE.Vector3(-2.2, 0, 9.2), fn: openCheckinModal },
+      { pos: new THREE.Vector3(15, 0, -9.2), fn: openCafeModal },
+      { pos: new THREE.Vector3(-7.65, 0, -6.5), fn: () => eventsBoard.userData.onActivate() },
+      ...tables.map((t) => ({
+        pos: t.pos,
+        fn: () => {
+          if (heldBook) placeBookOnTable(heldBook, t, true);
+          else if (t.placedBook) openBookReadingModal(t.placedBook.book, t);
+          else showToast('Grab a book from the Bookshelf Room first!');
+        }
+      }))
+    ];
+    let nearest = null;
+    let bestD = 3.8;
+    targets.forEach((item) => {
+      const d = Math.hypot(player.position.x - item.pos.x, player.position.z - item.pos.z);
+      if (d < bestD) { bestD = d; nearest = item; }
+    });
+    if (nearest) nearest.fn();
+  }
 });
 window.addEventListener('keyup', (e) => {
   if (e.code === 'KeyW' || e.code === 'ArrowUp') keys.forward = false;
@@ -1667,6 +1911,17 @@ function animate() {
   if (targetRing.material.opacity > 0) {
     targetRing.scale.setScalar(1 + Math.sin(elapsed * 8) * 0.08);
   }
+
+  // Animate cafe espresso steam puffs & warm dust motes
+  steamPuffs.forEach((p) => {
+    const cycle = (elapsed * 0.65 + p.offset) % 1.4;
+    p.mesh.position.y = 2.0 + cycle * 1.1;
+    p.mesh.scale.setScalar(0.6 + cycle * 0.7);
+    p.mesh.material.opacity = Math.max(0, 0.36 * (1 - cycle / 1.4));
+  });
+  dustMotes.position.y = Math.sin(elapsed * 0.45) * 0.18;
+
+  updateMinimap();
 
   // Camera modes
   if (hasEntered && cameraMode === 'person') {

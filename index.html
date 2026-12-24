@@ -435,6 +435,76 @@
     }
     .hud-dock::-webkit-scrollbar { display: none; }
 
+    /* Interactive Campus Minimap */
+    .minimap-wrap {
+      position: fixed;
+      bottom: 72px;
+      right: 12px;
+      width: 184px;
+      background: var(--hud-bg);
+      border: var(--hud-border);
+      border-radius: 12px;
+      padding: 8px;
+      z-index: 24;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+    .minimap-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--marigold);
+      margin-bottom: 5px;
+    }
+    .minimap-rooms {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 1fr;
+      gap: 3px;
+      position: relative;
+      height: 82px;
+    }
+    .mm-room {
+      border: 1px solid rgba(246, 241, 231, 0.22);
+      border-radius: 5px;
+      background: rgba(11, 60, 73, 0.55);
+      color: rgba(246, 241, 231, 0.72);
+      font-size: 0.58rem;
+      font-weight: 700;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 3px;
+      cursor: pointer;
+      font-family: var(--font-sans);
+    }
+    .mm-room:hover { border-color: var(--marigold); color: var(--cream); }
+    .mm-room.books { background: rgba(91, 59, 40, 0.75); }
+    .mm-room.cafe { background: rgba(122, 62, 43, 0.72); }
+    .mm-dot {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .mm-dot.me { background: var(--marigold); border: 1.5px solid var(--ink); z-index: 3; }
+    .mm-dot.peer { background: #4ADE80; border: 1px solid #091B10; z-index: 2; }
+    .mm-dot.book { width: 6px; height: 6px; background: var(--crimson); border-radius: 1px; z-index: 1; }
+    .key-hint {
+      margin-top: 5px;
+      font-size: 0.62rem;
+      color: rgba(246, 241, 231, 0.58);
+      text-align: center;
+    }
+    @media (max-width: 768px) {
+      .minimap-wrap { display: none; }
+    }
+
     .dock-btn {
       background: transparent;
       color: var(--cream);
@@ -752,6 +822,21 @@
       <button type="submit" class="chat-send">Send</button>
     </form>
   </aside>
+
+  <!-- Interactive Campus Minimap -->
+  <div id="minimap-wrap" class="minimap-wrap" aria-label="Campus Minimap">
+    <div class="minimap-title">
+      <span>Campus Map</span>
+      <span id="mm-room-count">3 rooms</span>
+    </div>
+    <div class="minimap-rooms" id="minimap-rooms">
+      <button type="button" class="mm-room books" data-goto="books" title="Go to Bookshelf Room">Books</button>
+      <button type="button" class="mm-room" data-goto="stage" title="Go to Main Hall">Main Hall</button>
+      <button type="button" class="mm-room cafe" data-goto="cafe" title="Go to Reading Cafe">Cafe</button>
+      <span id="mm-me" class="mm-dot me" style="left:50%;top:80%;"></span>
+    </div>
+    <div class="key-hint">WASD · Click · E · 1-4 Views</div>
+  </div>
 
   <!-- Mobile D-Pad -->
   <div class="mobile-dpad" aria-label="Walk controls">
