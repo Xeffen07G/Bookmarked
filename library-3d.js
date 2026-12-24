@@ -896,11 +896,9 @@ function openBookShelfModal(book) {
 
 function openBookReadingModal(book, tbl) {
   const hasPdf = Boolean(book.pdfUrl);
+  const hasReadUrl = Boolean(book.readUrl);
   const query = encodeURIComponent(`${book.title} ${book.author}`);
   const openLibUrl = `https://openlibrary.org/search?q=${query}`;
-  const gutenbergSearch = `https://www.gutenberg.org/ebooks/search/?query=${query}`;
-
-  if (modalCard) modalCard.classList.toggle('reader-wide', hasPdf);
 
   const readerBlock = hasPdf
     ? `<iframe class="pdf-frame" src="${escapeHtml(book.pdfUrl)}#view=FitH" title="PDF Reader: ${escapeHtml(book.title)}"></iframe>
@@ -908,11 +906,11 @@ function openBookReadingModal(book, tbl) {
          <a class="station-cta" href="${escapeHtml(book.pdfUrl)}" target="_blank" rel="noopener noreferrer">Open Fullscreen PDF</a>
          <a class="station-cta secondary" href="${escapeHtml(book.pdfUrl)}" download>Download PDF</a>
        </div>`
-    : `<p style="font-size:0.88rem;background:rgba(11,60,73,0.08);padding:0.65rem 0.85rem;border-radius:6px;margin-top:0.75rem;">
-         No local PDF attached yet. Drop a legal PDF in <code>assets/books/</code> and set <code>pdfUrl</code> in <code>data.js</code> — or use the links below to read/preview right now:
+    : `<p style="font-size:0.9rem;background:rgba(11,60,73,0.08);padding:0.7rem 0.9rem;border-radius:6px;margin-top:0.75rem;">
+         Preview or borrow this book on Open Library, or jump into our free public-domain classics library to read full books right now.
        </p>
-       <a class="station-cta" href="${gutenbergSearch}" target="_blank" rel="noopener noreferrer">Find Free Copy (Gutenberg)</a>
-       <a class="station-cta secondary" href="${openLibUrl}" target="_blank" rel="noopener noreferrer">Preview / Borrow (Open Library)</a>`;
+       ${hasReadUrl ? `<a class="station-cta" href="${escapeHtml(book.readUrl)}" target="_blank" rel="noopener noreferrer">Read Free Full Book</a>` : `<a class="station-cta" href="${openLibUrl}" target="_blank" rel="noopener noreferrer">Preview / Borrow (Open Library)</a>`}
+       <button type="button" id="rd-free-classics-btn" class="station-cta secondary">Browse Free Classics</button>`;
 
   openModal(`Reading · ${book.genre}`, book.title, `
     <p><strong>By ${escapeHtml(book.author)}</strong> · Rating ${escapeHtml(book.rating)} / 5</p>
@@ -925,6 +923,7 @@ function openBookReadingModal(book, tbl) {
       <button type="button" id="rd-return-btn" class="station-cta secondary">Return to Shelf</button>
     </div>
   `, hasPdf);
+  document.getElementById('rd-free-classics-btn')?.addEventListener('click', openFreeClassicsModal);
   document.getElementById('rd-pickup-btn')?.addEventListener('click', () => { grabBook(book, true); modal.hidden = true; });
   document.getElementById('rd-return-btn')?.addEventListener('click', () => { returnBookToShelf(book, true); modal.hidden = true; });
 }
