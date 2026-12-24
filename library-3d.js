@@ -66,6 +66,8 @@ const modalTag = document.getElementById('station-tag');
 const modalTitle = document.getElementById('station-title');
 const modalBody = document.getElementById('station-body');
 const modalClose = document.getElementById('station-close');
+const modalCard = modal ? modal.querySelector('.station-card') : null;
+const classicsBtn = document.getElementById('classics-btn');
 
 const minimapWrap = document.getElementById('minimap-wrap');
 const minimapRooms = document.getElementById('minimap-rooms');
@@ -893,18 +895,92 @@ function openBookShelfModal(book) {
 }
 
 function openBookReadingModal(book, tbl) {
+  const hasPdf = Boolean(book.pdfUrl);
+  const query = encodeURIComponent(`${book.title} ${book.author}`);
+  const openLibUrl = `https://openlibrary.org/search?q=${query}`;
+  const gutenbergSearch = `https://www.gutenberg.org/ebooks/search/?query=${query}`;
+
+  if (modalCard) modalCard.classList.toggle('reader-wide', hasPdf);
+
+  const readerBlock = hasPdf
+    ? `<iframe class="pdf-frame" src="${escapeHtml(book.pdfUrl)}#view=FitH" title="PDF Reader: ${escapeHtml(book.title)}"></iframe>
+       <div style="margin-top:0.5rem;">
+         <a class="station-cta" href="${escapeHtml(book.pdfUrl)}" target="_blank" rel="noopener noreferrer">Open Fullscreen PDF</a>
+         <a class="station-cta secondary" href="${escapeHtml(book.pdfUrl)}" download>Download PDF</a>
+       </div>`
+    : `<p style="font-size:0.88rem;background:rgba(11,60,73,0.08);padding:0.65rem 0.85rem;border-radius:6px;margin-top:0.75rem;">
+         No local PDF attached yet. Drop a legal PDF in <code>assets/books/</code> and set <code>pdfUrl</code> in <code>data.js</code> — or use the links below to read/preview right now:
+       </p>
+       <a class="station-cta" href="${gutenbergSearch}" target="_blank" rel="noopener noreferrer">Find Free Copy (Gutenberg)</a>
+       <a class="station-cta secondary" href="${openLibUrl}" target="_blank" rel="noopener noreferrer">Preview / Borrow (Open Library)</a>`;
+
   openModal(`Reading · ${book.genre}`, book.title, `
     <p><strong>By ${escapeHtml(book.author)}</strong> · Rating ${escapeHtml(book.rating)} / 5</p>
-    <blockquote style="border-left:3px solid #F2B544;margin:0.8rem 0;padding:0.4rem 0.9rem;font-style:italic;background:rgba(242,181,68,0.14);border-radius:4px;">
+    <blockquote style="border-left:3px solid #F2B544;margin:0.6rem 0;padding:0.35rem 0.85rem;font-style:italic;background:rgba(242,181,68,0.14);border-radius:4px;">
       “${escapeHtml(book.review)}”
     </blockquote>
-    <p><strong>Recommended by:</strong> ${escapeHtml(book.recommendedBy)}</p>
-    ${tbl ? `<button type="button" id="rd-pickup-btn" class="station-cta gold">Pick Up Book</button>` : ''}
-    <button type="button" id="rd-return-btn" class="station-cta secondary">Return to Shelf</button>
-  `);
+    ${readerBlock}
+    <div style="margin-top:0.4rem;">
+      ${tbl ? `<button type="button" id="rd-pickup-btn" class="station-cta gold">Pick Up Book</button>` : ''}
+      <button type="button" id="rd-return-btn" class="station-cta secondary">Return to Shelf</button>
+    </div>
+  `, hasPdf);
   document.getElementById('rd-pickup-btn')?.addEventListener('click', () => { grabBook(book, true); modal.hidden = true; });
   document.getElementById('rd-return-btn')?.addEventListener('click', () => { returnBookToShelf(book, true); modal.hidden = true; });
 }
+
+// Live Public-Domain Free Classics Browser (Gutendex / Project Gutenberg)
+async function loadFreeClassics(searchQuery = '') {
+  const listEl = document.getElementById('classic-results');
+  if (!listEl) return;
+  listEl.innerHTML = '<p style="opacity:0.75;grid-column:1/-1;">Loading free public-domain books…</p>';
+  try {
+    const url = searchQuery.trim()
+      ? `https://gutendex.com/books/?search=${encodeURIComponent(searchQuery.trim())}`
+      : 'https://gutendex.com/books/?sort=popular';
+    const res = await fetch(url);
+    const data = await res.json();
+    const results = (data.results || []).slice(0, 18);
+    if (!results.length) {
+      listEl.innerHTML = '<p style="opacity:0.75;grid-column:1/-1;">No matching public-domain books found. Try another author or title (e.g., Tagore, Austen, Doyle).</p>';
+      return;
+    }
+    listEl.innerHTML = results.map((b) => {
+      const author = (b.authors && b.authors[0] && b.authors[0].name) || 'Unknown author';
+      const formats = b.formats || {};
+      const readUrl = formats['text/html; charset=utf-8'] || formats['text/html'] || formats['text/plain; charset=utf-8'] || `https://www.gutenberg.org/ebooks/${b.id}`;
+      const epubUrl = formats['application/epub+zip'] || '';
+      return `
+        <div class="classic-item">
+          <strong>${escapeHtml(b.title)}</strong>
+          <span>${escapeHtml(author)}</span>
+          <a href="${escapeHtml(readUrl)}" target="_blank" rel="noopener noreferrer">Read Free Book &rarr;</a>
+          ${epubUrl ? `<a href="${escapeHtml(epubUrl)}" style="color:#0B3C49;">Download EPUB</a>` : ''}
+        </div>
+      `;
+    }).join('');
+  } catch {
+    listEl.innerHTML = '<p style="color:#C4161C;grid-column:1/-1;">Could not reach Project Gutenberg catalog right now. You can still read local PDFs dropped in <code>assets/books/</code>.</p>';
+  }
+}
+
+function openFreeClassicsModal() {
+  openModal('Free Public-Domain Library', 'Read Real Classics', `
+    <p style="margin:0;">Browse and read thousands of free public-domain books powered by Project Gutenberg — plus add your own club PDFs in <code>assets/books/</code>.</p>
+    <form id="classic-search-form" class="classic-search-row">
+      <input type="text" id="classic-search-input" placeholder="Search title or author (e.g., Tagore, Austen, Kafka, Doyle)..." />
+      <button type="submit" class="station-cta" style="margin:0;">Search</button>
+    </form>
+    <div id="classic-results" class="classic-list"></div>
+  `, true);
+  document.getElementById('classic-search-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    loadFreeClassics(document.getElementById('classic-search-input')?.value || '');
+  });
+  loadFreeClassics('');
+}
+
+classicsBtn?.addEventListener('click', openFreeClassicsModal);
 
 carryReadBtn?.addEventListener('click', () => { if (heldBook) openBookReadingModal(heldBook, null); });
 carryReturnBtn?.addEventListener('click', () => { if (heldBook) returnBookToShelf(heldBook, true); });
@@ -1206,9 +1282,10 @@ musicBtn?.addEventListener('click', () => {
   } else clearInterval(musicTimer);
 });
 
-function openModal(tag, title, html) {
+function openModal(tag, title, html, wide = false) {
   if (!modal) return;
   if (document.pointerLockElement) document.exitPointerLock?.();
+  if (modalCard) modalCard.classList.toggle('reader-wide', wide);
   modalTag.textContent = tag;
   modalTitle.textContent = title;
   modalBody.innerHTML = html;
