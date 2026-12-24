@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Walk the 3D Library | BOOKMARKED</title>
+  <meta name="description" content="Walk around the interactive 3D BOOKMARKED virtual library of School of the Future, Techno India University, West Bengal." />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --crimson: #C4161C;
+      --marigold: #F2B544;
+      --teal: #0B3C49;
+      --cream: #F6F1E7;
+      --ink: #141414;
+      --font-display: 'Libre Baskerville', Georgia, serif;
+      --font-sans: 'Source Sans 3', sans-serif;
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--ink);
+      color: var(--cream);
+      font-family: var(--font-sans);
+      user-select: none;
+    }
+
+    #world-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+    #world-canvas.looking { cursor: grabbing; }
+
+    /* Top HUD */
+    .hud-top {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .hud-brand, .hud-back, .hud-controls-pill {
+      pointer-events: auto;
+      background: rgba(20, 20, 20, 0.88);
+      color: var(--cream);
+      border: 1px solid rgba(246, 241, 231, 0.22);
+      border-radius: var(--radius);
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .hud-brand {
+      font-family: var(--font-display);
+      color: var(--marigold);
+    }
+
+    .hud-back:hover {
+      background: var(--crimson);
+      border-color: var(--crimson);
+    }
+
+    .hud-controls-pill {
+      font-weight: 600;
+      font-size: 0.82rem;
+      color: rgba(246, 241, 231, 0.85);
+    }
+
+    @media (max-width: 760px) {
+      .hud-controls-pill { display: none; }
+    }
+
+    /* Center Crosshair & Hover Prompt */
+    .hud-crosshair {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 8px;
+      height: 8px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: rgba(246, 241, 231, 0.65);
+      border: 1px solid var(--ink);
+      pointer-events: none;
+      z-index: 15;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .hud-crosshair.active {
+      transform: translate(-50%, -50%) scale(1.8);
+      background: var(--marigold);
+    }
+
+    .hud-prompt {
+      position: fixed;
+      top: calc(50% + 22px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(20, 20, 20, 0.9);
+      color: var(--marigold);
+      border: 1px solid rgba(242, 181, 68, 0.5);
+      border-radius: var(--radius);
+      padding: 6px 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      pointer-events: none;
+      z-index: 16;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .hud-prompt.visible { opacity: 1; }
+
+    /* Bottom Teleport Bar */
+    .hud-teleport-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      background: rgba(20, 20, 20, 0.88);
+      border: 1px solid rgba(246, 241, 231, 0.22);
+      border-radius: var(--radius);
+      padding: 6px;
+      z-index: 20;
+      max-width: calc(100vw - 24px);
+    }
+
+    .tp-btn {
+      background: transparent;
+      color: var(--cream);
+      border: 1px solid rgba(246, 241, 231, 0.2);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tp-btn:hover, .tp-btn.active {
+      background: var(--marigold);
+      color: var(--ink);
+      border-color: var(--marigold);
+    }
+
+    /* Mobile Touch D-Pad */
+    .mobile-dpad {
+      position: fixed;
+      bottom: 74px;
+      left: 16px;
+      display: none;
+      grid-template-columns: repeat(3, 42px);
+      grid-template-rows: repeat(2, 42px);
+      gap: 4px;
+      z-index: 20;
+    }
+
+    .dpad-btn {
+      background: rgba(20, 20, 20, 0.82);
+      color: var(--cream);
+      border: 1px solid rgba(246, 241, 231, 0.3);
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 1rem;
+      touch-action: none;
+    }
+
+    .dpad-up { grid-column: 2; grid-row: 1; }
+    .dpad-left { grid-column: 1; grid-row: 2; }
+    .dpad-down { grid-column: 2; grid-row: 2; }
+    .dpad-right { grid-column: 3; grid-row: 2; }
+
+    @media (pointer: coarse), (max-width: 768px) {
+      .mobile-dpad { display: grid; }
+    }
+
+    /* Station Modal */
+    .station-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(20, 20, 20, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+    }
+    .station-modal[hidden] { display: none; }
+
+    .station-card {
+      position: relative;
+      width: min(540px, 100%);
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--cream);
+      color: var(--ink);
+      border: 1px solid rgba(20, 20, 20, 0.2);
+      border-radius: var(--radius);
+      padding: 2rem;
+    }
+
+    .station-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(20, 20, 20, 0.2);
+      background: var(--marigold);
+      color: var(--ink);
+      font-size: 1.25rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .station-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      background: var(--marigold);
+      padding: 3px 10px;
+      border-radius: var(--radius);
+      margin-bottom: 0.75rem;
+    }
+
+    .station-card h2 {
+      font-family: var(--font-display);
+      margin: 0 0 0.5rem;
+      font-size: 1.6rem;
+    }
+
+    .station-cta {
+      display: inline-block;
+      margin-top: 1rem;
+      background: var(--crimson);
+      color: var(--cream);
+      padding: 10px 20px;
+      border-radius: var(--radius);
+      text-decoration: none;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="world-canvas" aria-label="Interactive 3D Bookmarked Virtual Library"></canvas>
+
+  <div class="hud-top">
+    <span class="hud-brand">BOOKMARKED 3D</span>
+    <span class="hud-controls-pill">WASD / Arrows to walk &bull; Drag to look around &bull; Click glowing stations</span>
+    <a href="index.html" class="hud-back">&larr; Back to Site</a>
+  </div>
+
+  <div id="hud-crosshair" class="hud-crosshair" aria-hidden="true"></div>
+  <div id="hud-prompt" class="hud-prompt" aria-live="polite">Click to inspect</div>
+
+  <div class="mobile-dpad" aria-label="Walk controls">
+    <button type="button" class="dpad-btn dpad-up" data-move="forward" aria-label="Walk forward">&uarr;</button>
+    <button type="button" class="dpad-btn dpad-left" data-move="left" aria-label="Strafe left">&larr;</button>
+    <button type="button" class="dpad-btn dpad-down" data-move="backward" aria-label="Walk backward">&darr;</button>
+    <button type="button" class="dpad-btn dpad-right" data-move="right" aria-label="Strafe right">&rarr;</button>
+  </div>
+
+  <nav class="hud-teleport-bar" aria-label="Jump to library station">
+    <button type="button" class="tp-btn active" data-tp="reception">Reception</button>
+    <button type="button" class="tp-btn" data-tp="shelf">Bookshelf Wall</button>
+    <button type="button" class="tp-btn" data-tp="desk">Reading Desk</button>
+    <button type="button" class="tp-btn" data-tp="board">Notice Board</button>
+    <button type="button" class="tp-btn" data-tp="join">Join Counter</button>
+  </nav>
+
+  <div id="station-modal" class="station-modal" role="dialog" aria-modal="true" hidden>
+    <div class="station-card">
+      <button type="button" id="station-close" class="station-close" aria-label="Close">&times;</button>
+      <span id="station-tag" class="station-tag">Station</span>
+      <h2 id="station-title">Title</h2>
+      <div id="station-body"></div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script type="module" src="library-3d.js"></script>
+</body>
+</html>
