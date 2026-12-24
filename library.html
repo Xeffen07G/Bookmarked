@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Walk the 3D Library | BOOKMARKED</title>
-  <meta name="description" content="Walk around the interactive 3D BOOKMARKED virtual library of School of the Future, Techno India University, West Bengal." />
+  <title>Virtual Library House | BOOKMARKED</title>
+  <meta name="description" content="Walk around the interactive 3D BOOKMARKED Virtual Library House with your own avatar, sit in the reading rows, browse the 32-book shelf, and explore club stations." />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -26,6 +26,8 @@
       --teal: #0B3C49;
       --cream: #F6F1E7;
       --ink: #141414;
+      --hud-bg: rgba(20, 20, 20, 0.84);
+      --hud-border: 1px solid rgba(246, 241, 231, 0.2);
       --font-display: 'Libre Baskerville', Georgia, serif;
       --font-sans: 'Source Sans 3', sans-serif;
       --radius: 8px;
@@ -37,7 +39,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: var(--ink);
+      background: #081C22;
       color: var(--cream);
       font-family: var(--font-sans);
       user-select: none;
@@ -47,156 +49,233 @@
       display: block;
       width: 100%;
       height: 100%;
-      cursor: grab;
+      cursor: pointer;
     }
-    #world-canvas.looking { cursor: grabbing; }
+
+    /* Floating HTML Labels inside 3D scene */
+    #labels-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    .world-label {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      background: rgba(20, 20, 20, 0.82);
+      color: var(--cream);
+      border: 1px solid rgba(246, 241, 231, 0.22);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      backdrop-filter: blur(4px);
+    }
+
+    .world-label .dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ADE80;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
 
     /* Top HUD */
     .hud-top {
       position: fixed;
-      top: 16px;
-      left: 16px;
-      right: 16px;
+      top: 14px;
+      left: 14px;
+      right: 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       pointer-events: none;
-      z-index: 20;
+      z-index: 25;
+      flex-wrap: wrap;
     }
 
-    .hud-brand, .hud-back, .hud-controls-pill {
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       pointer-events: auto;
-      background: rgba(20, 20, 20, 0.88);
+    }
+
+    .hud-pill {
+      background: var(--hud-bg);
       color: var(--cream);
-      border: 1px solid rgba(246, 241, 231, 0.22);
-      border-radius: var(--radius);
-      padding: 8px 14px;
-      font-size: 0.9rem;
+      border: var(--hud-border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.84rem;
       font-weight: 700;
       text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      backdrop-filter: blur(8px);
+      cursor: pointer;
+    }
+
+    .hud-pill:hover {
+      border-color: var(--marigold);
+      color: var(--marigold);
     }
 
     .hud-brand {
       font-family: var(--font-display);
       color: var(--marigold);
+      cursor: default;
     }
+    .hud-brand:hover { color: var(--marigold); border-color: rgba(246, 241, 231, 0.2); }
 
-    .hud-back:hover {
-      background: var(--crimson);
-      border-color: var(--crimson);
-    }
-
-    .hud-controls-pill {
-      font-weight: 600;
-      font-size: 0.82rem;
-      color: rgba(246, 241, 231, 0.85);
-    }
-
-    @media (max-width: 760px) {
-      .hud-controls-pill { display: none; }
-    }
-
-    /* Center Crosshair & Hover Prompt */
-    .hud-crosshair {
-      position: fixed;
-      top: 50%;
-      left: 50%;
+    .hud-live-dot {
       width: 8px;
       height: 8px;
-      transform: translate(-50%, -50%);
       border-radius: 50%;
-      background: rgba(246, 241, 231, 0.65);
-      border: 1px solid var(--ink);
-      pointer-events: none;
-      z-index: 15;
-      transition: transform 0.15s ease, background 0.15s ease;
-    }
-
-    .hud-crosshair.active {
-      transform: translate(-50%, -50%) scale(1.8);
       background: var(--marigold);
     }
 
-    .hud-prompt {
+    .hud-back {
+      background: var(--crimson);
+      border-color: var(--crimson);
+      color: var(--cream);
+    }
+    .hud-back:hover { background: #a81217; color: var(--cream); }
+
+    .hud-hint {
       position: fixed;
-      top: calc(50% + 22px);
+      top: 60px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(20, 20, 20, 0.9);
-      color: var(--marigold);
-      border: 1px solid rgba(242, 181, 68, 0.5);
-      border-radius: var(--radius);
-      padding: 6px 14px;
-      font-size: 0.86rem;
-      font-weight: 700;
+      background: rgba(20, 20, 20, 0.72);
+      color: rgba(246, 241, 231, 0.88);
+      border: var(--hud-border);
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 0.78rem;
+      font-weight: 600;
       pointer-events: none;
-      z-index: 16;
-      opacity: 0;
-      transition: opacity 0.15s ease;
+      z-index: 20;
       white-space: nowrap;
+      backdrop-filter: blur(4px);
     }
 
-    .hud-prompt.visible { opacity: 1; }
+    @media (max-width: 720px) {
+      .hud-hint { display: none; }
+    }
 
-    /* Bottom Teleport Bar */
-    .hud-teleport-bar {
+    /* Hover Tooltip */
+    .hover-tooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 30;
+      background: var(--ink);
+      color: var(--marigold);
+      border: 1px solid rgba(242, 181, 68, 0.6);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      opacity: 0;
+      transform: translate(-50%, -135%);
+      transition: opacity 0.12s ease;
+      white-space: nowrap;
+    }
+    .hover-tooltip.visible { opacity: 1; }
+
+    /* Bottom Floating Dock (like Virtual AI House) */
+    .hud-dock {
       position: fixed;
       bottom: 16px;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
+      align-items: center;
       gap: 6px;
-      background: rgba(20, 20, 20, 0.88);
-      border: 1px solid rgba(246, 241, 231, 0.22);
-      border-radius: var(--radius);
-      padding: 6px;
-      z-index: 20;
-      max-width: calc(100vw - 24px);
+      background: var(--hud-bg);
+      border: var(--hud-border);
+      border-radius: 999px;
+      padding: 6px 10px;
+      z-index: 25;
+      backdrop-filter: blur(10px);
+      max-width: calc(100vw - 20px);
+      overflow-x: auto;
+      scrollbar-width: none;
     }
+    .hud-dock::-webkit-scrollbar { display: none; }
 
-    .tp-btn {
+    .dock-btn {
       background: transparent;
       color: var(--cream);
-      border: 1px solid rgba(246, 241, 231, 0.2);
-      border-radius: 6px;
-      padding: 6px 12px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 7px 13px;
       font-family: var(--font-sans);
       font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
     }
 
-    .tp-btn:hover, .tp-btn.active {
+    .dock-btn:hover {
+      background: rgba(246, 241, 231, 0.12);
+    }
+
+    .dock-btn.active {
       background: var(--marigold);
       color: var(--ink);
-      border-color: var(--marigold);
     }
 
-    /* Mobile Touch D-Pad */
+    .dock-divider {
+      width: 1px;
+      height: 20px;
+      background: rgba(246, 241, 231, 0.22);
+      flex-shrink: 0;
+    }
+
+    .dock-sit {
+      background: rgba(196, 22, 28, 0.9);
+      color: var(--cream);
+    }
+    .dock-sit:hover { background: var(--crimson); }
+
+    .dock-count {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--marigold);
+      padding: 0 8px;
+      white-space: nowrap;
+    }
+
+    /* Mobile D-Pad */
     .mobile-dpad {
       position: fixed;
       bottom: 74px;
-      left: 16px;
+      left: 14px;
       display: none;
-      grid-template-columns: repeat(3, 42px);
-      grid-template-rows: repeat(2, 42px);
+      grid-template-columns: repeat(3, 40px);
+      grid-template-rows: repeat(2, 40px);
       gap: 4px;
-      z-index: 20;
+      z-index: 24;
     }
-
     .dpad-btn {
-      background: rgba(20, 20, 20, 0.82);
+      background: var(--hud-bg);
       color: var(--cream);
-      border: 1px solid rgba(246, 241, 231, 0.3);
+      border: var(--hud-border);
       border-radius: 6px;
       font-weight: 700;
-      font-size: 1rem;
+      font-size: 0.95rem;
       touch-action: none;
     }
-
     .dpad-up { grid-column: 2; grid-row: 1; }
     .dpad-left { grid-column: 1; grid-row: 2; }
     .dpad-down { grid-column: 2; grid-row: 2; }
@@ -206,28 +285,29 @@
       .mobile-dpad { display: grid; }
     }
 
-    /* Station Modal */
+    /* Station / Book Modal */
     .station-modal {
       position: fixed;
       inset: 0;
-      z-index: 40;
-      background: rgba(20, 20, 20, 0.78);
+      z-index: 50;
+      background: rgba(8, 20, 24, 0.76);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 1.25rem;
+      backdrop-filter: blur(4px);
     }
     .station-modal[hidden] { display: none; }
 
     .station-card {
       position: relative;
-      width: min(540px, 100%);
+      width: min(520px, 100%);
       max-height: 85vh;
       overflow-y: auto;
       background: var(--cream);
       color: var(--ink);
       border: 1px solid rgba(20, 20, 20, 0.2);
-      border-radius: var(--radius);
+      border-radius: 12px;
       padding: 2rem;
     }
 
@@ -238,7 +318,7 @@
       width: 34px;
       height: 34px;
       border-radius: var(--radius);
-      border: 1px solid rgba(20, 20, 20, 0.2);
+      border: 1px solid rgba(20, 20, 20, 0.16);
       background: var(--marigold);
       color: var(--ink);
       font-size: 1.25rem;
@@ -253,6 +333,7 @@
       text-transform: uppercase;
       letter-spacing: 0.1em;
       background: var(--marigold);
+      color: var(--ink);
       padding: 3px 10px;
       border-radius: var(--radius);
       margin-bottom: 0.75rem;
@@ -261,8 +342,10 @@
     .station-card h2 {
       font-family: var(--font-display);
       margin: 0 0 0.5rem;
-      font-size: 1.6rem;
+      font-size: 1.5rem;
     }
+
+    .station-card p { line-height: 1.6; margin: 0.5rem 0; }
 
     .station-cta {
       display: inline-block;
@@ -274,33 +357,61 @@
       text-decoration: none;
       font-weight: 700;
     }
+
+    .avatar-swatches {
+      display: flex;
+      gap: 10px;
+      margin: 1rem 0;
+      flex-wrap: wrap;
+    }
+    .swatch-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 2px solid var(--ink);
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
-  <canvas id="world-canvas" aria-label="Interactive 3D Bookmarked Virtual Library"></canvas>
+  <canvas id="world-canvas" aria-label="BOOKMARKED Isometric Virtual Library House"></canvas>
+  <div id="labels-layer" aria-hidden="true"></div>
 
   <div class="hud-top">
-    <span class="hud-brand">BOOKMARKED 3D</span>
-    <span class="hud-controls-pill">WASD / Arrows to walk &bull; Drag to look around &bull; Click glowing stations</span>
-    <a href="index.html" class="hud-back">&larr; Back to Site</a>
+    <div class="hud-group">
+      <span class="hud-pill hud-brand"><span class="hud-live-dot"></span>BOOKMARKED House</span>
+      <span class="hud-pill" id="zone-indicator">Main Hall</span>
+    </div>
+
+    <div class="hud-group">
+      <button type="button" id="music-btn" class="hud-pill">Sound off</button>
+      <button type="button" id="reset-cam-btn" class="hud-pill">Reset View</button>
+      <a href="index.html" class="hud-pill hud-back">&larr; Main Site</a>
+    </div>
   </div>
 
-  <div id="hud-crosshair" class="hud-crosshair" aria-hidden="true"></div>
-  <div id="hud-prompt" class="hud-prompt" aria-live="polite">Click to inspect</div>
+  <div class="hud-hint">Click floor to walk &bull; Click any chair to sit &bull; Drag to orbit &bull; Scroll to zoom &bull; WASD / Arrows</div>
+  <div id="hover-tooltip" class="hover-tooltip"></div>
 
   <div class="mobile-dpad" aria-label="Walk controls">
     <button type="button" class="dpad-btn dpad-up" data-move="forward" aria-label="Walk forward">&uarr;</button>
-    <button type="button" class="dpad-btn dpad-left" data-move="left" aria-label="Strafe left">&larr;</button>
+    <button type="button" class="dpad-btn dpad-left" data-move="left" aria-label="Walk left">&larr;</button>
     <button type="button" class="dpad-btn dpad-down" data-move="backward" aria-label="Walk backward">&darr;</button>
-    <button type="button" class="dpad-btn dpad-right" data-move="right" aria-label="Strafe right">&rarr;</button>
+    <button type="button" class="dpad-btn dpad-right" data-move="right" aria-label="Walk right">&rarr;</button>
   </div>
 
-  <nav class="hud-teleport-bar" aria-label="Jump to library station">
-    <button type="button" class="tp-btn active" data-tp="reception">Reception</button>
-    <button type="button" class="tp-btn" data-tp="shelf">Bookshelf Wall</button>
-    <button type="button" class="tp-btn" data-tp="desk">Reading Desk</button>
-    <button type="button" class="tp-btn" data-tp="board">Notice Board</button>
-    <button type="button" class="tp-btn" data-tp="join">Join Counter</button>
+  <nav class="hud-dock" aria-label="Virtual House Navigation">
+    <button type="button" class="dock-btn active" data-goto="stage">Stage</button>
+    <button type="button" class="dock-btn" data-goto="seating">Seats</button>
+    <button type="button" class="dock-btn" data-goto="shelf">Bookshelf</button>
+    <button type="button" class="dock-btn" data-goto="circle">Reading Circle</button>
+    <button type="button" class="dock-btn" data-goto="board">Events</button>
+    <button type="button" class="dock-btn" data-goto="join">Join Desk</button>
+    <span class="dock-divider" aria-hidden="true"></span>
+    <button type="button" id="sit-toggle-btn" class="dock-btn dock-sit">Sit</button>
+    <button type="button" id="avatar-btn" class="dock-btn">Avatar</button>
+    <span class="dock-divider" aria-hidden="true"></span>
+    <span class="dock-count" id="member-count">19 readers</span>
   </nav>
 
   <div id="station-modal" class="station-modal" role="dialog" aria-modal="true" hidden>

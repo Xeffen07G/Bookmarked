@@ -1,16 +1,23 @@
 /* =========================================================================
-   BOOKMARKED — Walkable 3D Virtual Library (Three.js 0.160.0)
-   Walk with WASD / Arrows or Mobile D-Pad, drag to look, click stations/books.
+   BOOKMARKED — Isometric Voxel Virtual Library House (Three.js 0.160.0)
+   Inspired by virtual hangout halls: click floor to walk, click any chair
+   to sit, drag to orbit, scroll to zoom, click books & stations to inspect.
    ========================================================================= */
 
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const BOOKS = (window.BOOKMARKED_DATA && window.BOOKMARKED_DATA.books) || [];
 
 const canvas = document.getElementById('world-canvas');
-const crosshair = document.getElementById('hud-crosshair');
-const promptEl = document.getElementById('hud-prompt');
+const labelsLayer = document.getElementById('labels-layer');
+const tooltip = document.getElementById('hover-tooltip');
+const zoneIndicator = document.getElementById('zone-indicator');
+const sitBtn = document.getElementById('sit-toggle-btn');
+const avatarBtn = document.getElementById('avatar-btn');
+const musicBtn = document.getElementById('music-btn');
+const resetCamBtn = document.getElementById('reset-cam-btn');
+
 const modal = document.getElementById('station-modal');
 const modalTag = document.getElementById('station-tag');
 const modalTitle = document.getElementById('station-title');
@@ -18,212 +25,405 @@ const modalBody = document.getElementById('station-body');
 const modalClose = document.getElementById('station-close');
 
 /* -------------------------------------------------------------------------
-   1. RENDERER, SCENE, CAMERA & LIGHTING
+   1. RENDERER, SCENE, CAMERA & ORBIT CONTROLS
    ------------------------------------------------------------------------- */
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 1.08;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0B3C49);
-scene.fog = new THREE.Fog(0x0B3C49, 14, 28);
+scene.background = new THREE.Color(0x081C22);
+scene.fog = new THREE.Fog(0x081C22, 34, 72);
 
-const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 120);
+const DEFAULT_CAM_OFFSET = new THREE.Vector3(16, 15, 18);
+camera.position.copy(DEFAULT_CAM_OFFSET);
 
-const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 45);
-camera.position.set(0, 1.65, 6.2);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.maxPolarAngle = Math.PI * 0.44;
+controls.minPolarAngle = Math.PI * 0.14;
+controls.minDistance = 6;
+controls.maxDistance = 38;
+controls.target.set(0, 1.0, 1);
 
-const hemiLight = new THREE.HemisphereLight(0xFFF6E8, 0x0B3C49, 0.85);
-scene.add(hemiLight);
+// Lighting (crisp studio + warm auditorium glow)
+scene.add(new THREE.HemisphereLight(0xF6F1E7, 0x0B3C49, 0.95));
 
-const mainLight = new THREE.DirectionalLight(0xFFF2DC, 1.6);
-mainLight.position.set(4, 7, 5);
-mainLight.castShadow = true;
-mainLight.shadow.mapSize.set(1024, 1024);
-mainLight.shadow.camera.near = 1;
-mainLight.shadow.camera.far = 22;
-mainLight.shadow.camera.left = -9;
-mainLight.shadow.camera.right = 9;
-mainLight.shadow.camera.top = 9;
-mainLight.shadow.camera.bottom = -9;
-scene.add(mainLight);
+const keyLight = new THREE.DirectionalLight(0xFFF6E6, 1.45);
+keyLight.position.set(14, 24, 16);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.camera.near = 2;
+keyLight.shadow.camera.far = 65;
+keyLight.shadow.camera.left = -22;
+keyLight.shadow.camera.right = 22;
+keyLight.shadow.camera.top = 22;
+keyLight.shadow.camera.bottom = -22;
+keyLight.shadow.bias = -0.0005;
+scene.add(keyLight);
 
-const deskLampLight = new THREE.PointLight(0xF2B544, 2.2, 8);
-deskLampLight.position.set(0, 2.0, 0);
-scene.add(deskLampLight);
+const screenGlow = new THREE.PointLight(0xF2B544, 1.8, 16);
+screenGlow.position.set(0, 4.2, -9.5);
+scene.add(screenGlow);
+
+const rimLight = new THREE.DirectionalLight(0x3B9AB2, 0.65);
+rimLight.position.set(-14, 10, -14);
+scene.add(rimLight);
 
 /* -------------------------------------------------------------------------
-   2. PROCEDURAL LIBRARY ROOM
+   2. HELPERS: SIGN TEXTURES, FLOATING LABELS, VOXEL AVATAR BUILDER
    ------------------------------------------------------------------------- */
-function makeSignTexture(title, subtitle, bg = '#C4161C', fg = '#F6F1E7', accent = '#F2B544') {
+function makeScreenTexture(heading, title, subtitle) {
   const c = document.createElement('canvas');
-  c.width = 512;
-  c.height = 256;
+  c.width = 1024;
+  c.height = 512;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, 512, 256);
-  ctx.strokeStyle = accent;
+  ctx.fillStyle = '#0B3C49';
+  ctx.fillRect(0, 0, 1024, 512);
+
+  // Subtle top/bottom marigold rules
+  ctx.strokeStyle = '#F2B544';
   ctx.lineWidth = 8;
-  ctx.strokeRect(16, 16, 480, 224);
-  ctx.fillStyle = accent;
-  ctx.font = '700 22px "Source Sans 3", sans-serif';
+  ctx.strokeRect(24, 24, 976, 464);
+
+  // Crimson accent bar
+  ctx.fillStyle = '#C4161C';
+  ctx.fillRect(422, 108, 180, 6);
+
   ctx.textAlign = 'center';
-  ctx.fillText(subtitle, 256, 86);
-  ctx.fillStyle = fg;
-  ctx.font = '700 48px "Libre Baskerville", Georgia, serif';
-  ctx.fillText(title, 256, 158);
+  ctx.fillStyle = '#F2B544';
+  ctx.font = '700 32px "Source Sans 3", sans-serif';
+  ctx.fillText(heading, 512, 168);
+
+  ctx.fillStyle = '#F6F1E7';
+  ctx.font = '700 92px "Libre Baskerville", Georgia, serif';
+  ctx.fillText(title, 512, 290);
+
+  ctx.fillStyle = 'rgba(246, 241, 231, 0.85)';
+  ctx.font = '600 28px "Source Sans 3", sans-serif';
+  ctx.fillText(subtitle, 512, 368);
+
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
 
-// Floor + Grid + Crimson Rug
-const floorGeo = new THREE.PlaneGeometry(18, 18);
-const floorMat = new THREE.MeshStandardMaterial({ color: 0x1E1B18, roughness: 0.85 });
-const floor = new THREE.Mesh(floorGeo, floorMat);
-floor.rotation.x = -Math.PI / 2;
+const floatingLabels = [];
+function addWorldLabel(text, position, hasDot = false) {
+  const el = document.createElement('div');
+  el.className = 'world-label';
+  el.innerHTML = hasDot ? `<span class="dot"></span>${text}` : text;
+  labelsLayer.appendChild(el);
+  floatingLabels.push({ el, pos: position.clone() });
+}
+
+function createVoxelAvatar({ shirt = '#C4161C', pants = '#141414', skin = '#F0C7A8', hair = '#231F20', hasCap = false } = {}) {
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  root.add(body);
+
+  const skinMat = new THREE.MeshStandardMaterial({ color: skin, roughness: 0.78 });
+  const shirtMat = new THREE.MeshStandardMaterial({ color: shirt, roughness: 0.72 });
+  const pantsMat = new THREE.MeshStandardMaterial({ color: pants, roughness: 0.8 });
+  const hairMat = new THREE.MeshStandardMaterial({ color: hair, roughness: 0.85 });
+  const shoeMat = new THREE.MeshStandardMaterial({ color: 0xF6F1E7, roughness: 0.6 });
+  const eyeMat = new THREE.MeshStandardMaterial({ color: 0x141414 });
+
+  // Head
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.56, 0.56), skinMat);
+  head.position.y = 1.56;
+  head.castShadow = true;
+  body.add(head);
+
+  // Eyes (facing +Z local)
+  const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.09, 0.04), eyeMat);
+  eyeL.position.set(-0.12, 1.56, 0.28);
+  const eyeR = eyeL.clone();
+  eyeR.position.x = 0.12;
+  body.add(eyeL, eyeR);
+
+  // Hair / Cap
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.2, 0.6), hairMat);
+  cap.position.y = 1.82;
+  cap.castShadow = true;
+  body.add(cap);
+
+  if (hasCap) {
+    const brim = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.07, 0.28), hairMat);
+    brim.position.set(0, 1.74, 0.36);
+    body.add(brim);
+  }
+
+  // Torso
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.68, 0.34), shirtMat);
+  torso.position.y = 0.94;
+  torso.castShadow = true;
+  body.add(torso);
+
+  // Arms (pivoting at shoulder)
+  const armGeo = new THREE.BoxGeometry(0.2, 0.56, 0.2);
+  armGeo.translate(0, -0.22, 0);
+  const armL = new THREE.Mesh(armGeo, shirtMat);
+  armL.position.set(-0.4, 1.18, 0);
+  armL.castShadow = true;
+  const armR = new THREE.Mesh(armGeo, shirtMat);
+  armR.position.set(0.4, 1.18, 0);
+  armR.castShadow = true;
+  body.add(armL, armR);
+
+  // Legs (pivoting at hip)
+  const legGeo = new THREE.BoxGeometry(0.24, 0.54, 0.24);
+  legGeo.translate(0, -0.27, 0);
+  const legL = new THREE.Mesh(legGeo, pantsMat);
+  legL.position.set(-0.15, 0.6, 0);
+  legL.castShadow = true;
+  const legR = new THREE.Mesh(legGeo, pantsMat);
+  legR.position.set(0.15, 0.6, 0);
+  legR.castShadow = true;
+
+  const shoeL = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.12, 0.34), shoeMat);
+  shoeL.position.set(0, -0.54, 0.06);
+  const shoeR = shoeL.clone();
+  legL.add(shoeL);
+  legR.add(shoeR);
+  body.add(legL, legR);
+
+  root.userData = { body, torso, armL, armR, legL, legR, shirtMat, phase: Math.random() * Math.PI * 2 };
+  return root;
+}
+
+function applyAvatarPose(avatar, state, t) {
+  const { body, armL, armR, legL, legR, phase } = avatar.userData;
+  if (state === 'sit') {
+    body.position.y = -0.22;
+    legL.rotation.x = -Math.PI / 2.05;
+    legR.rotation.x = -Math.PI / 2.05;
+    armL.rotation.x = -0.35;
+    armR.rotation.x = -0.35;
+  } else if (state === 'walk') {
+    const swing = Math.sin(t * 10 + phase) * 0.55;
+    body.position.y = Math.abs(Math.sin(t * 10 + phase)) * 0.06;
+    legL.rotation.x = swing;
+    legR.rotation.x = -swing;
+    armL.rotation.x = -swing * 0.8;
+    armR.rotation.x = swing * 0.8;
+  } else {
+    body.position.y = Math.sin(t * 2 + phase) * 0.025;
+    legL.rotation.x = 0;
+    legR.rotation.x = 0;
+    armL.rotation.x = Math.sin(t * 1.5 + phase) * 0.04;
+    armR.rotation.x = -Math.sin(t * 1.5 + phase) * 0.04;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   3. BUILD THE VIRTUAL LIBRARY HOUSE
+   ------------------------------------------------------------------------- */
+const interactives = [];
+const seats = [];
+const ambientAvatars = [];
+
+function registerInteractive(obj, label, onActivate) {
+  obj.userData.label = label;
+  obj.userData.onActivate = onActivate;
+  interactives.push(obj);
+}
+
+// Floor Platform
+const floor = new THREE.Mesh(
+  new THREE.BoxGeometry(30, 0.5, 28),
+  new THREE.MeshStandardMaterial({ color: 0x0E4A5A, roughness: 0.85 })
+);
+floor.position.y = -0.25;
 floor.receiveShadow = true;
 scene.add(floor);
 
-const grid = new THREE.GridHelper(18, 18, 0x333333, 0x262320);
-grid.position.y = 0.004;
+const grid = new THREE.GridHelper(30, 30, 0x1E6B7D, 0x135666);
+grid.position.y = 0.01;
 scene.add(grid);
 
-const rug = new THREE.Mesh(
-  new THREE.BoxGeometry(6.5, 0.02, 5.0),
-  new THREE.MeshStandardMaterial({ color: 0xC4161C, roughness: 0.9 })
-);
-rug.position.set(0, 0.01, 0);
-rug.receiveShadow = true;
-scene.add(rug);
+// Outer low curb border
+const curbMat = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.7 });
+[
+  [0, -14.1, 30.6, 0.4],
+  [0, 14.1, 30.6, 0.4],
+  [-15.1, 0, 0.4, 28.6],
+  [15.1, 0, 0.4, 28.6]
+].forEach(([x, z, w, d]) => {
+  const c = new THREE.Mesh(new THREE.BoxGeometry(w, 0.45, d), curbMat);
+  c.position.set(x, 0.2, z);
+  scene.add(c);
+});
 
-// Walls (Cream upper + Teal wainscoting)
-const wallMat = new THREE.MeshStandardMaterial({ color: 0xF6F1E7, roughness: 0.92 });
-const wainscotMat = new THREE.MeshStandardMaterial({ color: 0x0B3C49, roughness: 0.85 });
-const darkWoodMat = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.75 });
-const marigoldMat = new THREE.MeshStandardMaterial({ color: 0xF2B544, roughness: 0.5, metalness: 0.25 });
+// Front Stage + Big Screen ("Welcome to BOOKMARKED")
+const stageMat = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.75 });
+const stage = new THREE.Mesh(new THREE.BoxGeometry(16, 0.8, 5.2), stageMat);
+stage.position.set(0, 0.4, -10.5);
+stage.receiveShadow = true;
+stage.castShadow = true;
+scene.add(stage);
 
-function addWall(x, z, rotY) {
-  const g = new THREE.Group();
-  const upper = new THREE.Mesh(new THREE.BoxGeometry(18, 4.4, 0.25), wallMat);
-  upper.position.y = 2.2;
-  upper.receiveShadow = true;
-  const lower = new THREE.Mesh(new THREE.BoxGeometry(18, 1.15, 0.29), wainscotMat);
-  lower.position.y = 0.575;
-  lower.receiveShadow = true;
-  g.add(upper, lower);
-  g.position.set(x, 0, z);
-  g.rotation.y = rotY;
-  scene.add(g);
+// Stairs to stage
+for (let s = 0; s < 3; s++) {
+  const step = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.25, 0.45), stageMat);
+  step.position.set(0, 0.125 + s * 0.25, -7.1 - s * 0.4);
+  step.receiveShadow = true;
+  scene.add(step);
 }
 
-addWall(0, -8.8, 0);
-addWall(0, 8.8, Math.PI);
-addWall(-8.8, 0, Math.PI / 2);
-addWall(8.8, 0, -Math.PI / 2);
+// Big Stage Screen
+const screenFrame = new THREE.Mesh(new THREE.BoxGeometry(12.8, 6.4, 0.4), stageMat);
+screenFrame.position.set(0, 4.0, -12.6);
+screenFrame.castShadow = true;
+scene.add(screenFrame);
 
-/* -------------------------------------------------------------------------
-   3. INTERACTIVE STATIONS
-   ------------------------------------------------------------------------- */
-const interactives = [];
-
-function registerInteractive(mesh, label, onActivate) {
-  mesh.userData.interactiveLabel = label;
-  mesh.userData.onActivate = onActivate;
-  interactives.push(mesh);
-}
-
-// A) Reception Easel (near entrance)
-const easelGroup = new THREE.Group();
-easelGroup.position.set(-3.4, 0, 3.8);
-easelGroup.rotation.y = 0.5;
-const easelStand = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.9, 0.14), darkWoodMat);
-easelStand.position.y = 0.95;
-const easelBoard = new THREE.Mesh(
-  new THREE.BoxGeometry(2.2, 1.1, 0.08),
-  new THREE.MeshStandardMaterial({ map: makeSignTexture('BOOKMARKED', 'SCHOOL OF THE FUTURE · TIU WB') })
+const screenFace = new THREE.Mesh(
+  new THREE.PlaneGeometry(12.1, 5.7),
+  new THREE.MeshBasicMaterial({
+    map: makeScreenTexture('Welcome to', 'BOOKMARKED', 'Different Readers. Shared Stories.')
+  })
 );
-easelBoard.position.set(0, 1.65, 0.08);
-easelBoard.castShadow = true;
-easelGroup.add(easelStand, easelBoard);
-scene.add(easelGroup);
+screenFace.position.set(0, 4.0, -12.38);
+scene.add(screenFace);
 
-registerInteractive(easelBoard, 'Reception Easel (Click to read)', () => {
-  openModal('Reception', 'BOOKMARKED', `
+registerInteractive(screenFace, 'Main Stage: BOOKMARKED Welcome', () => {
+  openModal('Main Stage', 'BOOKMARKED', `
     <p><strong>Different Readers. Shared Stories.</strong></p>
-    <p>Welcome to the 3D virtual library of School of the Future, Techno India University, West Bengal.</p>
-    <p>Good Books. Better People. Brighter Conversations.</p>
-    <a class="station-cta" href="index.html">Open Full Website</a>
+    <p>School of the Future, Techno India University, West Bengal. Free for every student.</p>
+    <p>Current Club Pick: <strong>The Shadow Lines</strong> by Amitav Ghosh (Next meetup Dec 20, 4:30 PM).</p>
+    <a class="station-cta" href="index.html#currently-reading">Open Reading Notes</a>
   `);
 });
 
-// B) Central Reading Desk (Currently Reading)
-const deskGroup = new THREE.Group();
-deskGroup.position.set(0, 0, 0);
-const tableTop = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.12, 1.5), darkWoodMat);
-tableTop.position.y = 0.85;
-tableTop.castShadow = true;
-tableTop.receiveShadow = true;
-deskGroup.add(tableTop);
+// Auditorium Seating Rows (4 rows x 8 chairs with center aisle)
+const seatMat = new THREE.MeshStandardMaterial({ color: 0xC4161C, roughness: 0.72 });
+const seatBaseMat = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.8 });
 
-[[-1.1, -0.6], [1.1, -0.6], [-1.1, 0.6], [1.1, 0.6]].forEach(([lx, lz]) => {
-  const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.85, 0.1), darkWoodMat);
-  leg.position.set(lx, 0.425, lz);
-  leg.castShadow = true;
-  deskGroup.add(leg);
+for (let row = 0; row < 4; row++) {
+  const z = -4.2 + row * 2.1;
+  // Subtle raised platform strip
+  const riser = new THREE.Mesh(new THREE.BoxGeometry(14.6, 0.08, 1.45), new THREE.MeshStandardMaterial({ color: 0x092E38, roughness: 0.9 }));
+  riser.position.set(0, 0.04, z);
+  riser.receiveShadow = true;
+  scene.add(riser);
+
+  for (let col = 0; col < 8; col++) {
+    const x = col < 4 ? -6.2 + col * 1.45 : 1.85 + (col - 4) * 1.45;
+    const chair = new THREE.Group();
+    chair.position.set(x, 0.08, z);
+
+    const cushion = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.36, 0.78), seatMat);
+    cushion.position.y = 0.22;
+    cushion.castShadow = true;
+    cushion.receiveShadow = true;
+
+    const back = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.65, 0.16), seatMat);
+    back.position.set(0, 0.52, 0.32);
+    back.castShadow = true;
+
+    const base = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.08, 0.82), seatBaseMat);
+    base.position.y = 0.04;
+
+    chair.add(cushion, back, base);
+    scene.add(chair);
+
+    const seatWorldPos = new THREE.Vector3(x, 0.08, z);
+    const seatData = { pos: seatWorldPos, facingYaw: Math.PI, occupied: false, mesh: cushion };
+    seats.push(seatData);
+
+    // Populate a few ambient readers seated
+    const shouldOccupy = (row === 0 && (col === 1 || col === 6)) ||
+                         (row === 1 && (col === 2 || col === 5 || col === 7)) ||
+                         (row === 2 && (col === 0 || col === 4)) ||
+                         (row === 3 && col === 6);
+    if (shouldOccupy) {
+      seatData.occupied = true;
+      const palette = ['#F2B544', '#F6F1E7', '#1E7A8E', '#141414', '#D96B27'];
+      const npc = createVoxelAvatar({
+        shirt: palette[(row * 5 + col) % palette.length],
+        hasCap: (row + col) % 3 === 0
+      });
+      npc.position.copy(seatWorldPos);
+      npc.rotation.y = Math.PI;
+      applyAvatarPose(npc, 'sit', 0);
+      scene.add(npc);
+      ambientAvatars.push({ avatar: npc, state: 'sit' });
+    } else {
+      registerInteractive(cushion, 'Click to sit in this seat', () => walkToSeat(seatData));
+    }
+  }
+}
+
+// Dashed Circular Discussion Zones (Back Hall)
+function createCircleZone(cx, cz, radius, labelText, colorHex) {
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(radius - 0.14, radius, 48),
+    new THREE.MeshBasicMaterial({ color: colorHex, side: THREE.DoubleSide })
+  );
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.set(cx, 0.03, cz);
+  scene.add(ring);
+
+  const disc = new THREE.Mesh(
+    new THREE.CircleGeometry(radius - 0.15, 48),
+    new THREE.MeshStandardMaterial({ color: 0x092E38, roughness: 0.92 })
+  );
+  disc.rotation.x = -Math.PI / 2;
+  disc.position.set(cx, 0.02, cz);
+  disc.receiveShadow = true;
+  scene.add(disc);
+
+  addWorldLabel(labelText, new THREE.Vector3(cx, 2.55, cz), true);
+}
+
+createCircleZone(5.2, 8.2, 3.3, 'Reading Circle · 6', 0xF2B544);
+createCircleZone(-5.2, 8.2, 2.9, 'Book Swap · 4', 0xF6F1E7);
+
+// Ambient club members in Reading Circle
+const circleOffsets = [
+  [3.7, 7.6, '#C4161C'], [4.9, 6.6, '#F2B544'], [6.6, 7.4, '#F6F1E7'],
+  [6.3, 9.2, '#141414'], [4.6, 9.7, '#D96B27'], [3.5, 8.9, '#F6F1E7']
+];
+circleOffsets.forEach(([x, z, shirt], i) => {
+  const npc = createVoxelAvatar({ shirt, hasCap: i % 2 === 0 });
+  npc.position.set(x, 0, z);
+  npc.lookAt(5.2, 0, 8.2);
+  scene.add(npc);
+  ambientAvatars.push({ avatar: npc, state: 'idle' });
 });
 
-// Open book on the desk
-const deskBook = new THREE.Mesh(
-  new THREE.BoxGeometry(0.65, 0.06, 0.46),
-  new THREE.MeshStandardMaterial({ color: 0xF6F1E7, roughness: 0.85 })
-);
-deskBook.position.set(-0.2, 0.94, 0.15);
-deskBook.castShadow = true;
-deskGroup.add(deskBook);
-
-const deskRibbon = new THREE.Mesh(
-  new THREE.BoxGeometry(0.06, 0.07, 0.56),
-  new THREE.MeshStandardMaterial({ color: 0xC4161C })
-);
-deskRibbon.position.set(-0.08, 0.945, 0.18);
-deskGroup.add(deskRibbon);
-
-// Brass/Marigold Lamp
-const lampStem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.06, 0.55, 12), marigoldMat);
-lampStem.position.set(0.75, 1.18, -0.3);
-const lampShade = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.22, 16, 1, true), marigoldMat);
-lampShade.position.set(0.75, 1.48, -0.3);
-deskGroup.add(lampStem, lampShade);
-scene.add(deskGroup);
-
-registerInteractive(deskBook, 'Reading Desk: The Shadow Lines', () => {
-  openModal('Currently Reading', 'The Shadow Lines by Amitav Ghosh', `
-    <p><strong>Progress:</strong> 68% (Part II: Going Away, Page 174 of 256)</p>
-    <p><strong>Next Discussion:</strong> Dec 20, 2026 at 4:30 PM, Room 302, TIU WB</p>
-    <p>Spanning Calcutta, Dhaka, and London, Ghosh asks what borders mean when memory refuses to stay inside lines on a map.</p>
-    <a class="station-cta" href="index.html#currently-reading">View Discussion Questions</a>
-  `);
+// Ambient club members in Book Swap
+const swapOffsets = [
+  [-6.2, 7.4, '#F2B544'], [-4.0, 7.5, '#C4161C'], [-4.4, 9.3, '#F6F1E7'], [-6.3, 9.2, '#141414']
+];
+swapOffsets.forEach(([x, z, shirt], i) => {
+  const npc = createVoxelAvatar({ shirt, hasCap: i % 2 === 1 });
+  npc.position.set(x, 0, z);
+  npc.lookAt(-5.2, 0, 8.2);
+  scene.add(npc);
+  ambientAvatars.push({ avatar: npc, state: 'idle' });
 });
 
-// C) 3D Bookshelf Wall (Back Wall z = -8.2) with 32 real books from data.js
+// Giant Interactive 3D Bookshelf Wall (Left Side x = -11.8)
 const shelfGroup = new THREE.Group();
-shelfGroup.position.set(0, 0, -8.2);
-const shelfBack = new THREE.Mesh(new THREE.BoxGeometry(10.6, 3.4, 0.45), darkWoodMat);
-shelfBack.position.set(0, 1.7, -0.15);
-shelfBack.castShadow = true;
-shelfGroup.add(shelfBack);
+shelfGroup.position.set(-11.8, 0, -1.5);
+shelfGroup.rotation.y = Math.PI / 2;
 
-// 2 shelf planks
-[0.85, 2.05].forEach((py) => {
-  const plank = new THREE.Mesh(new THREE.BoxGeometry(10.4, 0.08, 0.55), marigoldMat);
-  plank.position.set(0, py, 0.08);
+const shelfFrame = new THREE.Mesh(new THREE.BoxGeometry(11.6, 4.2, 0.6), stageMat);
+shelfFrame.position.set(0, 2.1, -0.2);
+shelfFrame.castShadow = true;
+shelfGroup.add(shelfFrame);
+
+[1.0, 2.35].forEach((py) => {
+  const plank = new THREE.Mesh(new THREE.BoxGeometry(11.2, 0.1, 0.72), new THREE.MeshStandardMaterial({ color: 0xF2B544 }));
+  plank.position.set(0, py, 0.1);
   shelfGroup.add(plank);
 });
 
@@ -231,129 +431,238 @@ const perRow = Math.ceil(BOOKS.length / 2);
 BOOKS.forEach((book, i) => {
   const row = i < perRow ? 0 : 1;
   const col = row === 0 ? i : i - perRow;
-  const baseY = row === 0 ? 0.9 : 2.1;
-  const h = Math.max(0.55, Math.min(0.85, (book.height || 195) / 260));
-  const w = Math.max(0.18, Math.min(0.28, (book.width || 38) / 160));
+  const baseY = row === 0 ? 1.05 : 2.4;
+  const h = Math.max(0.65, Math.min(0.95, (book.height || 195) / 230));
+  const w = Math.max(0.24, Math.min(0.36, (book.width || 38) / 120));
 
-  const spineMesh = new THREE.Mesh(
-    new THREE.BoxGeometry(w, h, 0.36),
+  const spine = new THREE.Mesh(
+    new THREE.BoxGeometry(w, h, 0.44),
     new THREE.MeshStandardMaterial({ color: book.spineColor || '#C4161C', roughness: 0.72 })
   );
-  const startX = -((perRow - 1) * 0.56) / 2;
-  spineMesh.position.set(startX + col * 0.56, baseY + h / 2, 0.14);
-  spineMesh.castShadow = true;
-  spineMesh.userData.baseZ = 0.14;
-  shelfGroup.add(spineMesh);
+  const startX = -((perRow - 1) * 0.62) / 2;
+  spine.position.set(startX + col * 0.62, baseY + h / 2, 0.18);
+  spine.castShadow = true;
+  spine.userData.baseZ = 0.18;
+  shelfGroup.add(spine);
 
-  registerInteractive(spineMesh, `Book: ${book.title}`, () => {
+  registerInteractive(spine, `${book.title} (${book.genre})`, () => {
     openModal(book.genre, book.title, `
       <p><strong>Author:</strong> ${book.author} &nbsp;|&nbsp; <strong>Rating:</strong> ${book.rating} / 5</p>
       <p>“${book.review}”</p>
       <p><strong>Recommended by:</strong> ${book.recommendedBy}</p>
-      <a class="station-cta" href="index.html#shelves">View on Main Shelf</a>
+      <a class="station-cta" href="index.html#shelves">Browse on Main Shelf</a>
     `);
   });
 });
 scene.add(shelfGroup);
+addWorldLabel('3D Bookshelf (32 books)', new THREE.Vector3(-11.4, 4.6, -1.5));
 
-// D) Notice Board (Right Wall x = 8.4)
-const boardMesh = new THREE.Mesh(
-  new THREE.BoxGeometry(0.14, 1.8, 3.2),
-  new THREE.MeshStandardMaterial({ map: makeSignTexture('EVENTS', 'THE NOTICE BOARD', '#0B3C49', '#F6F1E7', '#F2B544') })
+// Right Side: Notice Board & Join Counter
+const noticeBoard = new THREE.Mesh(
+  new THREE.BoxGeometry(0.25, 2.5, 4.4),
+  new THREE.MeshStandardMaterial({ map: makeScreenTexture('Notice Board', 'EVENTS', 'Dec 20 · Jan 12 · Jan 28') })
 );
-boardMesh.position.set(8.5, 1.9, -1.2);
-scene.add(boardMesh);
+noticeBoard.position.set(11.8, 2.2, -3.5);
+noticeBoard.castShadow = true;
+scene.add(noticeBoard);
+addWorldLabel('Events Board', new THREE.Vector3(11.4, 3.85, -3.5));
 
-registerInteractive(boardMesh, 'Notice Board: Upcoming Meetups', () => {
-  openModal('Events', 'Meetups & Gatherings', `
+registerInteractive(noticeBoard, 'Events & Meetup Board', () => {
+  openModal('Events', 'Upcoming Meetups', `
     <p><strong>Dec 20, 2026 at 4:30 PM:</strong> Monthly Book Circle (Room 302, TIU WB)</p>
-    <p><strong>Jan 12, 2027 at 3:30 PM:</strong> Blind Date With a Book, Winter Swap (TIU Courtyard)</p>
-    <p><strong>Jan 28, 2027 at 5:00 PM:</strong> Verse & Chai Open-Mic Poetry Evening</p>
-    <a class="station-cta" href="index.html#events">Add to Calendar on Site</a>
+    <p><strong>Jan 12, 2027 at 3:30 PM:</strong> Blind Date With a Book, Winter Swap</p>
+    <p><strong>Jan 28, 2027 at 5:00 PM:</strong> Verse & Chai Poetry Evening</p>
+    <a class="station-cta" href="index.html#events">Add to Calendar</a>
   `);
 });
 
-// E) Join Counter (Left Wall x = -8.2)
-const joinDesk = new THREE.Mesh(
-  new THREE.BoxGeometry(1.2, 1.1, 2.8),
-  new THREE.MeshStandardMaterial({ map: makeSignTexture('JOIN CLUB', 'CLAIM YOUR LIBRARY CARD', '#C4161C', '#F6F1E7', '#F2B544') })
+const joinBooth = new THREE.Mesh(
+  new THREE.BoxGeometry(1.5, 1.3, 3.6),
+  new THREE.MeshStandardMaterial({ map: makeScreenTexture('Membership', 'JOIN', 'Free for every TIU student') })
 );
-joinDesk.position.set(-8.0, 0.55, -1.2);
-joinDesk.castShadow = true;
-scene.add(joinDesk);
+joinBooth.position.set(11.5, 0.65, 3.2);
+joinBooth.castShadow = true;
+scene.add(joinBooth);
+addWorldLabel('Join Desk', new THREE.Vector3(11.3, 2.2, 3.2));
 
-registerInteractive(joinDesk, 'Join Counter: Claim Library Card', () => {
-  openModal('Membership', 'Claim Your Library Card', `
-    <p>Open to all students of School of the Future and Techno India University, West Bengal.</p>
-    <p>Free for every student. Bring a book, or just your curiosity.</p>
+registerInteractive(joinBooth, 'Claim Your Library Card', () => {
+  openModal('Join the Club', 'BOOKMARKED Library Card', `
+    <p>Open to every student at School of the Future and Techno India University, West Bengal.</p>
     <a class="station-cta" href="index.html#join">Fill Out Library Card</a>
   `);
 });
 
 /* -------------------------------------------------------------------------
-   4. MODAL HELPERS
+   4. PLAYER AVATAR, CLICK-TO-WALK MARKER & CONTROLS
    ------------------------------------------------------------------------- */
+const player = createVoxelAvatar({ shirt: '#C4161C', hasCap: true });
+player.position.set(0, 0, 5.5);
+player.rotation.y = Math.PI;
+scene.add(player);
+
+const targetRing = new THREE.Mesh(
+  new THREE.RingGeometry(0.32, 0.44, 24),
+  new THREE.MeshBasicMaterial({ color: 0xF2B544, side: THREE.DoubleSide, transparent: true, opacity: 0 })
+);
+targetRing.rotation.x = -Math.PI / 2;
+targetRing.position.y = 0.05;
+scene.add(targetRing);
+
+let walkTarget = null;
+let currentSeat = null;
+let isSeated = false;
+let targetZone = 'Main Hall';
+const keys = { forward: false, backward: false, left: false, right: false };
+
+function walkTo(pos, zoneName = null) {
+  if (isSeated) {
+    if (currentSeat) currentSeat.occupied = false;
+    currentSeat = null;
+    isSeated = false;
+    sitBtn.textContent = 'Sit';
+  }
+  walkTarget = new THREE.Vector3(
+    Math.max(-13.2, Math.min(13.2, pos.x)),
+    0,
+    Math.max(-12.2, Math.min(12.2, pos.z))
+  );
+  targetRing.position.set(walkTarget.x, 0.05, walkTarget.z);
+  targetRing.material.opacity = 0.9;
+  if (zoneName) {
+    targetZone = zoneName;
+    zoneIndicator.textContent = zoneName;
+  }
+}
+
+function walkToSeat(seat) {
+  if (seat.occupied) return;
+  walkTo(seat.pos, 'Auditorium Seats');
+  player.userData.pendingSeat = seat;
+}
+
+// Sit / Stand button
+sitBtn.addEventListener('click', () => {
+  if (isSeated) {
+    if (currentSeat) currentSeat.occupied = false;
+    currentSeat = null;
+    isSeated = false;
+    player.position.z += 0.9;
+    sitBtn.textContent = 'Sit';
+    return;
+  }
+  // Find nearest free seat
+  let nearest = null;
+  let bestDist = Infinity;
+  seats.forEach((s) => {
+    if (s.occupied) return;
+    const d = player.position.distanceTo(s.pos);
+    if (d < bestDist) { bestDist = d; nearest = s; }
+  });
+  if (nearest) walkToSeat(nearest);
+});
+
+// Avatar outfit customizer
+avatarBtn.addEventListener('click', () => {
+  const colors = ['#C4161C', '#F2B544', '#0B3C49', '#F6F1E7', '#141414', '#D96B27'];
+  openModal('Customize', 'Pick Your Jacket Color', `
+    <p>Choose your avatar's look while walking around the BOOKMARKED House.</p>
+    <div class="avatar-swatches">
+      ${colors.map((c) => `<button type="button" class="swatch-btn" data-color="${c}" style="background:${c}" aria-label="Choose ${c}"></button>`).join('')}
+    </div>
+  `);
+  modalBody.querySelectorAll('.swatch-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      player.userData.shirtMat.color.set(b.dataset.color);
+    });
+  });
+});
+
+// Sound toggle (gentle ambient chime)
+let soundOn = false;
+let audioCtx = null;
+let musicTimer = null;
+musicBtn.addEventListener('click', () => {
+  soundOn = !soundOn;
+  musicBtn.textContent = soundOn ? 'Sound on' : 'Sound off';
+  if (soundOn) {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx) audioCtx = new Ctx();
+      const notes = [261.63, 329.63, 392.0, 493.88];
+      let idx = 0;
+      const playTone = () => {
+        if (!soundOn) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = notes[idx % notes.length];
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.03, audioCtx.currentTime + 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.4);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 1.5);
+        idx++;
+      };
+      playTone();
+      musicTimer = setInterval(playTone, 2200);
+    } catch {}
+  } else {
+    clearInterval(musicTimer);
+  }
+});
+
+// Reset Camera
+resetCamBtn.addEventListener('click', () => {
+  camera.position.copy(player.position).add(DEFAULT_CAM_OFFSET);
+  controls.target.copy(player.position).add(new THREE.Vector3(0, 1.0, 0));
+});
+
+// Dock quick-goto buttons
+const DOCK_SPOTS = {
+  stage:   { pos: new THREE.Vector3(0, 0, -6.2), label: 'Main Stage' },
+  seating: { pos: new THREE.Vector3(0, 0, -1.0), label: 'Auditorium Seats' },
+  shelf:   { pos: new THREE.Vector3(-8.2, 0, -1.5), label: 'Bookshelf Wall' },
+  circle:  { pos: new THREE.Vector3(3.2, 0, 5.4), label: 'Reading Circle' },
+  board:   { pos: new THREE.Vector3(8.8, 0, -3.5), label: 'Events Board' },
+  join:    { pos: new THREE.Vector3(8.8, 0, 3.2), label: 'Join Desk' }
+};
+
+document.querySelectorAll('.dock-btn[data-goto]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.dock-btn[data-goto]').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    const spot = DOCK_SPOTS[btn.dataset.goto];
+    if (spot) walkTo(spot.pos, spot.label);
+  });
+});
+
+// Modal helpers
 function openModal(tag, title, html) {
   modalTag.textContent = tag;
   modalTitle.textContent = title;
   modalBody.innerHTML = html;
   modal.hidden = false;
 }
-
 modalClose.addEventListener('click', () => { modal.hidden = true; });
 modal.addEventListener('click', (e) => { if (e.target === modal) modal.hidden = true; });
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && !modal.hidden) modal.hidden = true;
-});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) modal.hidden = true; });
 
-/* -------------------------------------------------------------------------
-   5. WALKING, DRAG-TO-LOOK, TELEPORT & RAYCASTING
-   ------------------------------------------------------------------------- */
-let yaw = 0;
-let pitch = -0.04;
-let isDragging = false;
-let dragMoved = false;
-let lastX = 0;
-let lastY = 0;
-let teleportTarget = null;
-
-const keys = { forward: false, backward: false, left: false, right: false };
-
-const TELEPORTS = {
-  reception: { pos: new THREE.Vector3(-1.2, 1.65, 5.6), yaw: 0.42 },
-  shelf:     { pos: new THREE.Vector3(0, 1.65, -4.4), yaw: 0 },
-  desk:      { pos: new THREE.Vector3(0, 1.65, 2.4), yaw: 0 },
-  board:     { pos: new THREE.Vector3(4.8, 1.65, -1.2), yaw: -Math.PI / 2 },
-  join:      { pos: new THREE.Vector3(-4.6, 1.65, -1.2), yaw: Math.PI / 2 }
-};
-
-document.querySelectorAll('.tp-btn').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.tp-btn').forEach((b) => b.classList.remove('active'));
-    btn.classList.add('active');
-    const t = TELEPORTS[btn.dataset.tp];
-    if (t) teleportTarget = { pos: t.pos.clone(), yaw: t.yaw };
-  });
-});
-
-// Keyboard
+// Keyboard + Mobile D-Pad
 window.addEventListener('keydown', (e) => {
   if (!modal.hidden) return;
   if (e.code === 'KeyW' || e.code === 'ArrowUp') keys.forward = true;
   if (e.code === 'KeyS' || e.code === 'ArrowDown') keys.backward = true;
   if (e.code === 'KeyA' || e.code === 'ArrowLeft') keys.left = true;
   if (e.code === 'KeyD' || e.code === 'ArrowRight') keys.right = true;
-  if (e.code === 'KeyE' && hoveredMesh) hoveredMesh.userData.onActivate();
 });
-
 window.addEventListener('keyup', (e) => {
   if (e.code === 'KeyW' || e.code === 'ArrowUp') keys.forward = false;
   if (e.code === 'KeyS' || e.code === 'ArrowDown') keys.backward = false;
   if (e.code === 'KeyA' || e.code === 'ArrowLeft') keys.left = false;
   if (e.code === 'KeyD' || e.code === 'ArrowRight') keys.right = false;
 });
-
-// Mobile D-pad
 document.querySelectorAll('.dpad-btn').forEach((btn) => {
   const dir = btn.dataset.move;
   btn.addEventListener('pointerdown', (e) => { e.preventDefault(); keys[dir] = true; });
@@ -361,50 +670,60 @@ document.querySelectorAll('.dpad-btn').forEach((btn) => {
   btn.addEventListener('pointerleave', () => { keys[dir] = false; });
 });
 
-// Drag to look around (mouse & touch)
-canvas.addEventListener('pointerdown', (e) => {
-  isDragging = true;
-  dragMoved = false;
-  lastX = e.clientX;
-  lastY = e.clientY;
-  canvas.classList.add('looking');
-});
-
-window.addEventListener('pointermove', (e) => {
-  if (!isDragging) return;
-  const dx = e.clientX - lastX;
-  const dy = e.clientY - lastY;
-  if (Math.abs(dx) > 3 || Math.abs(dy) > 3) dragMoved = true;
-  lastX = e.clientX;
-  lastY = e.clientY;
-  teleportTarget = null;
-  yaw -= dx * 0.004;
-  pitch = Math.max(-0.55, Math.min(0.55, pitch - dy * 0.0035));
-});
-
-window.addEventListener('pointerup', (e) => {
-  if (isDragging && !dragMoved && modal.hidden) {
-    // Raycast from click position
-    const ndc = new THREE.Vector2(
-      (e.clientX / window.innerWidth) * 2 - 1,
-      -(e.clientY / window.innerHeight) * 2 + 1
-    );
-    raycaster.setFromCamera(ndc, camera);
-    const hits = raycaster.intersectObjects(interactives, false);
-    if (hits.length) hits[0].object.userData.onActivate();
-  }
-  isDragging = false;
-  canvas.classList.remove('looking');
-});
-
-// Raycasting hover from center crosshair or pointer
+// Pointer raycast (click floor to walk, click book/seat/station to interact)
 const raycaster = new THREE.Raycaster();
-const pointerNDC = new THREE.Vector2(0, 0);
-let hoveredMesh = null;
+const pointerNDC = new THREE.Vector2();
+let downPos = { x: 0, y: 0 };
 
+canvas.addEventListener('pointerdown', (e) => {
+  downPos = { x: e.clientX, y: e.clientY };
+});
+
+canvas.addEventListener('pointerup', (e) => {
+  if (!modal.hidden) return;
+  if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 6) return;
+
+  pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+  pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(pointerNDC, camera);
+
+  const hits = raycaster.intersectObjects(interactives, false);
+  if (hits.length) {
+    hits[0].object.userData.onActivate();
+    return;
+  }
+
+  const floorHit = raycaster.intersectObject(floor, false);
+  if (floorHit.length) {
+    player.userData.pendingSeat = null;
+    walkTo(floorHit[0].point);
+  }
+});
+
+let lastHover = null;
 window.addEventListener('mousemove', (e) => {
   pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
   pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(pointerNDC, camera);
+  const hits = raycaster.intersectObjects(interactives, false);
+  const hit = hits.length ? hits[0].object : null;
+
+  if (lastHover && lastHover !== hit && lastHover.userData.baseZ !== undefined) {
+    lastHover.position.z = lastHover.userData.baseZ;
+  }
+  lastHover = hit;
+
+  if (hit && modal.hidden) {
+    if (hit.userData.baseZ !== undefined) hit.position.z = 0.34;
+    tooltip.textContent = hit.userData.label;
+    tooltip.style.left = `${e.clientX}px`;
+    tooltip.style.top = `${e.clientY}px`;
+    tooltip.classList.add('visible');
+    canvas.style.cursor = 'pointer';
+  } else {
+    tooltip.classList.remove('visible');
+    canvas.style.cursor = 'default';
+  }
 }, { passive: true });
 
 window.addEventListener('resize', () => {
@@ -414,61 +733,102 @@ window.addEventListener('resize', () => {
 });
 
 /* -------------------------------------------------------------------------
-   6. ANIMATION LOOP
+   5. ANIMATION LOOP
    ------------------------------------------------------------------------- */
 const clock = new THREE.Clock();
-const forwardVec = new THREE.Vector3();
-const rightVec = new THREE.Vector3();
+const moveVec = new THREE.Vector3();
+const camForward = new THREE.Vector3();
+const camRight = new THREE.Vector3();
+const projVec = new THREE.Vector3();
 
 function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.05);
+  const elapsed = clock.elapsedTime;
 
-  // Teleport glide
-  if (teleportTarget) {
-    camera.position.lerp(teleportTarget.pos, 0.08);
-    yaw += (teleportTarget.yaw - yaw) * 0.08;
-    if (camera.position.distanceTo(teleportTarget.pos) < 0.05) teleportTarget = null;
+  let isWalking = false;
+
+  // Keyboard movement relative to camera view
+  if (keys.forward || keys.backward || keys.left || keys.right) {
+    walkTarget = null;
+    player.userData.pendingSeat = null;
+    if (isSeated) {
+      if (currentSeat) currentSeat.occupied = false;
+      currentSeat = null;
+      isSeated = false;
+      sitBtn.textContent = 'Sit';
+    }
+    camera.getWorldDirection(camForward);
+    camForward.y = 0;
+    camForward.normalize();
+    camRight.crossVectors(camForward, new THREE.Vector3(0, 1, 0)).normalize();
+
+    moveVec.set(0, 0, 0);
+    if (keys.forward) moveVec.add(camForward);
+    if (keys.backward) moveVec.sub(camForward);
+    if (keys.right) moveVec.add(camRight);
+    if (keys.left) moveVec.sub(camRight);
+    if (moveVec.lengthSq() > 0) {
+      moveVec.normalize().multiplyScalar(5.5 * dt);
+      player.position.add(moveVec);
+      player.rotation.y = Math.atan2(moveVec.x, moveVec.z);
+      isWalking = true;
+    }
+  } else if (walkTarget) {
+    const dir = moveVec.subVectors(walkTarget, player.position);
+    dir.y = 0;
+    const dist = dir.length();
+    if (dist > 0.12) {
+      dir.normalize().multiplyScalar(Math.min(dist, 5.5 * dt));
+      player.position.add(dir);
+      player.rotation.y = Math.atan2(dir.x, dir.z);
+      isWalking = true;
+    } else {
+      walkTarget = null;
+      targetRing.material.opacity = 0;
+      if (player.userData.pendingSeat) {
+        currentSeat = player.userData.pendingSeat;
+        currentSeat.occupied = true;
+        player.userData.pendingSeat = null;
+        player.position.copy(currentSeat.pos);
+        player.rotation.y = currentSeat.facingYaw;
+        isSeated = true;
+        sitBtn.textContent = 'Stand';
+      }
+    }
   }
 
-  // Movement
-  const speed = 4.2 * dt;
-  forwardVec.set(-Math.sin(yaw), 0, -Math.cos(yaw));
-  rightVec.set(Math.cos(yaw), 0, -Math.sin(yaw));
+  // Room bounds
+  player.position.x = Math.max(-13.2, Math.min(13.2, player.position.x));
+  player.position.z = Math.max(-12.2, Math.min(12.2, player.position.z));
 
-  if (keys.forward) { teleportTarget = null; camera.position.addScaledVector(forwardVec, speed); }
-  if (keys.backward) { teleportTarget = null; camera.position.addScaledVector(forwardVec, -speed); }
-  if (keys.left) { teleportTarget = null; camera.position.addScaledVector(rightVec, -speed); }
-  if (keys.right) { teleportTarget = null; camera.position.addScaledVector(rightVec, speed); }
+  // Animate player & ambient club members
+  applyAvatarPose(player, isSeated ? 'sit' : (isWalking ? 'walk' : 'idle'), elapsed);
+  ambientAvatars.forEach((entry) => applyAvatarPose(entry.avatar, entry.state, elapsed));
 
-  // Room collision bounds
-  camera.position.x = Math.max(-7.5, Math.min(7.5, camera.position.x));
-  camera.position.z = Math.max(-7.2, Math.min(7.5, camera.position.z));
-
-  camera.rotation.order = 'YXZ';
-  camera.rotation.y = yaw;
-  camera.rotation.x = pitch;
-
-  // Hover raycast
-  raycaster.setFromCamera(pointerNDC, camera);
-  const hits = raycaster.intersectObjects(interactives, false);
-  const nextHover = hits.length ? hits[0].object : null;
-
-  if (hoveredMesh && hoveredMesh !== nextHover && hoveredMesh.userData.baseZ !== undefined) {
-    hoveredMesh.position.z = hoveredMesh.userData.baseZ;
+  // Gentle fade on target ring
+  if (targetRing.material.opacity > 0) {
+    targetRing.scale.setScalar(1 + Math.sin(elapsed * 8) * 0.08);
   }
-  hoveredMesh = nextHover;
-  if (hoveredMesh) {
-    if (hoveredMesh.userData.baseZ !== undefined) hoveredMesh.position.z = 0.28;
-    crosshair.classList.add('active');
-    promptEl.textContent = hoveredMesh.userData.interactiveLabel;
-    promptEl.classList.add('visible');
-    canvas.style.cursor = 'pointer';
-  } else {
-    crosshair.classList.remove('active');
-    promptEl.classList.remove('visible');
-    canvas.style.cursor = isDragging ? 'grabbing' : 'grab';
+
+  // Softly follow player with OrbitControls target when walking
+  if (isWalking) {
+    const desiredTarget = new THREE.Vector3(player.position.x, 1.0, player.position.z);
+    controls.target.lerp(desiredTarget, 0.06);
   }
+  controls.update();
+
+  // Project floating HTML labels
+  floatingLabels.forEach(({ el, pos }) => {
+    projVec.copy(pos).project(camera);
+    if (projVec.z > 1) {
+      el.style.display = 'none';
+      return;
+    }
+    el.style.display = 'block';
+    el.style.left = `${(projVec.x * 0.5 + 0.5) * window.innerWidth}px`;
+    el.style.top = `${(-projVec.y * 0.5 + 0.5) * window.innerHeight}px`;
+  });
 
   renderer.render(scene, camera);
 }
