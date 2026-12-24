@@ -831,6 +831,102 @@
       text-align: center;
     }
     .classic-item button.read-inline-btn:hover { background: #a81217; }
+
+    /* Compact Floating In-Website Book Reader Popup */
+    .book-popup {
+      position: fixed;
+      right: 22px;
+      bottom: 78px;
+      width: min(460px, calc(100vw - 32px));
+      height: min(600px, calc(100vh - 150px));
+      background: #F6F1E7;
+      color: #141414;
+      border: 1px solid rgba(20, 20, 20, 0.22);
+      border-radius: 14px;
+      box-shadow: 0 20px 52px rgba(0, 0, 0, 0.42);
+      display: flex;
+      flex-direction: column;
+      z-index: 80;
+      overflow: hidden;
+    }
+    .book-popup[hidden] { display: none; }
+    .bp-header {
+      background: #0B3C49;
+      color: #F6F1E7;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .bp-title-wrap { min-width: 0; }
+    .bp-title {
+      font-family: var(--font-display);
+      font-size: 0.94rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bp-author {
+      font-size: 0.72rem;
+      color: #F2B544;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bp-close {
+      background: #F2B544;
+      color: #141414;
+      border: none;
+      border-radius: 6px;
+      width: 28px;
+      height: 28px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .bp-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 18px;
+      font-family: 'Libre Baskerville', Georgia, serif;
+      font-size: 14px;
+      line-height: 1.72;
+      white-space: pre-wrap;
+      background: #FBF7EF;
+    }
+    .bp-body iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      border-radius: 6px;
+    }
+    .bp-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 12px;
+      background: #EFE7D8;
+      border-top: 1px solid rgba(20, 20, 20, 0.14);
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .bp-btn {
+      background: #0B3C49;
+      color: #F6F1E7;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .bp-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .bp-btn.gold { background: #F2B544; color: #141414; }
   </style>
 </head>
 <body>
@@ -986,6 +1082,27 @@
       <div id="station-body"></div>
     </div>
   </div>
+
+  <!-- Compact In-Website Floating Book Reader Popup -->
+  <aside id="book-popup" class="book-popup" aria-label="Book Reader" hidden>
+    <div class="bp-header">
+      <div class="bp-title-wrap">
+        <div id="bp-title" class="bp-title">Book Title</div>
+        <div id="bp-author" class="bp-author">Author</div>
+      </div>
+      <button type="button" id="bp-close" class="bp-close" aria-label="Close reader">&times;</button>
+    </div>
+    <div id="bp-body" class="bp-body">Loading book…</div>
+    <div class="bp-footer">
+      <button type="button" id="bp-prev" class="bp-btn">&larr; Prev</button>
+      <span id="bp-page">Page 1 / 1</span>
+      <div style="display:flex;gap:4px;">
+        <button type="button" id="bp-font-minus" class="bp-btn gold" title="Smaller text">A-</button>
+        <button type="button" id="bp-font-plus" class="bp-btn gold" title="Larger text">A+</button>
+      </div>
+      <button type="button" id="bp-next" class="bp-btn">Next &rarr;</button>
+    </div>
+  </aside>
 
   <script src="data.js"></script>
   <script type="module" src="library-3d.js"></script>

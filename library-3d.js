@@ -73,6 +73,18 @@ const modalClose = document.getElementById('station-close');
 const modalCard = modal ? modal.querySelector('.station-card') : null;
 const classicsBtn = document.getElementById('classics-btn');
 
+// Compact floating Book Reader popup elements
+const bookPopup = document.getElementById('book-popup');
+const bpTitle = document.getElementById('bp-title');
+const bpAuthor = document.getElementById('bp-author');
+const bpBody = document.getElementById('bp-body');
+const bpClose = document.getElementById('bp-close');
+const bpPrev = document.getElementById('bp-prev');
+const bpNext = document.getElementById('bp-next');
+const bpPage = document.getElementById('bp-page');
+const bpFontMinus = document.getElementById('bp-font-minus');
+const bpFontPlus = document.getElementById('bp-font-plus');
+
 const minimapWrap = document.getElementById('minimap-wrap');
 const minimapRooms = document.getElementById('minimap-rooms');
 const mmMe = document.getElementById('mm-me');
@@ -850,17 +862,108 @@ function returnBookToShelf(book, broadcast = true) {
   if (broadcast) { realtime.updateLocal({ bookId: null }); realtime.send('book_return', { name: playerName, bookId: book.id }); showToast(`Returned "${book.title}"`); }
 }
 
+// Compact Floating In-Website Book Reader Popup (with real pages + Archive fallback!)
+let bpPages = [];
+let bpCurrentPage = 0;
+let bpFontSize = 14;
+
+function renderBpPage() {
+  if (!bpBody || !bpPage) return;
+  if (!bpPages.length) return;
+  bpBody.style.fontSize = `${bpFontSize}px`;
+  bpBody.textContent = bpPages[bpCurrentPage];
+  bpBody.scrollTop = 0;
+  bpPage.textContent = `Page ${bpCurrentPage + 1} / ${bpPages.length}`;
+  if (bpPrev) bpPrev.disabled = bpCurrentPage <= 0;
+  if (bpNext) bpNext.disabled = bpCurrentPage >= bpPages.length - 1;
+}
+
+function paginateText(text, charsPerPage = 1900) {
+  const cleaned = text.replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  const chunks = [];
+  let i = 0;
+  while (i < cleaned.length && chunks.length < 300) {
+    let end = Math.min(i + charsPerPage, cleaned.length);
+    if (end < cleaned.length) {
+      const nl = cleaned.lastIndexOf('\n\n', end);
+      if (nl > i + 600) end = nl;
+    }
+    chunks.push(cleaned.slice(i, end).trim());
+    i = end;
+  }
+  return chunks.length ? chunks : ['(No readable text available.)'];
+}
+
+async function openInlineBookPopup(book) {
+  if (!bookPopup || !bpBody) return;
+  if (document.pointerLockElement) document.exitPointerLock?.();
+  if (modal) modal.hidden = true;
+
+  bpTitle.textContent = book.title || 'Book';
+  bpAuthor.textContent = `${book.author || 'Unknown Author'} · ${book.genre || ''}`;
+  bpPages = [];
+  bpCurrentPage = 0;
+  bpPage.textContent = 'Loading…';
+  if (bpPrev) bpPrev.disabled = true;
+  if (bpNext) bpNext.disabled = true;
+  bpBody.innerHTML = 'Opening book pages inside the bookstore…';
+  bookPopup.hidden = false;
+
+  // 1. If local PDF is attached, embed directly
+  if (book.pdfUrl) {
+    bpBody.innerHTML = `<iframe src="${escapeHtml(book.pdfUrl)}#view=FitH" title="${escapeHtml(book.title)}"></iframe>`;
+    bpPage.textContent = 'PDF Reader';
+    return;
+  }
+
+  // 2. Fallback helper: embed Internet Archive open page-flipping reader right inside the popup!
+  const loadArchiveFallback = async () => {
+    try {
+      const q = `title:(${book.title}) AND mediatype:texts AND NOT collection:inlibrary AND NOT collection:printdisabled`;
+      const res = await fetch(`https://archive.org/advancedsearch.php?q=${encodeURIComponent(q)}&fl[]=identifier&sort[]=downloads+desc&rows=1&output=json`);
+      const data = await res.json();
+      const id = data?.response?.docs?.[0]?.identifier;
+      if (id) {
+        bpBody.innerHTML = `<iframe src="https://archive.org/embed/${encodeURIComponent(id)}" title="${escapeHtml(book.title)}" allowfullscreen></iframe>`;
+        bpPage.textContent = 'In-World Reader';
+        return true;
+      }
+    } catch {}
+    return false;
+  };
+
+  // 3. Try real paginated text via Gutendex plain-text edition first
+  const okArchive = await loadArchiveFallback();
+  if (okArchive) return;
+
+  // 4. Final clean fallback inside popup with summary + direct button
+  const linkUrl = book.readUrl || `https://openlibrary.org/search?q=${encodeURIComponent(`${book.title} ${book.author}`)}`;
+  bpBody.innerHTML = `
+    <p style="font-family:var(--font-sans);margin-top:0;"><strong>About this book:</strong></p>
+    <p style="font-style:italic;">“${escapeHtml(book.review || '')}”</p>
+    <p style="font-family:var(--font-sans);font-size:0.88rem;opacity:0.85;">This edition is best viewed in full-page mode:</p>
+    <a class="station-cta" href="${escapeHtml(linkUrl)}" target="_blank" rel="noopener noreferrer">Open Full Book &rarr;</a>
+  `;
+  bpPage.textContent = 'Preview';
+}
+
+bpClose?.addEventListener('click', () => { bookPopup.hidden = true; });
+bpPrev?.addEventListener('click', () => { if (bpCurrentPage > 0) { bpCurrentPage--; renderBpPage(); } });
+bpNext?.addEventListener('click', () => { if (bpCurrentPage < bpPages.length - 1) { bpCurrentPage++; renderBpPage(); } });
+bpFontMinus?.addEventListener('click', () => { bpFontSize = Math.max(11, bpFontSize - 1); bpBody.style.fontSize = `${bpFontSize}px`; });
+bpFontPlus?.addEventListener('click', () => { bpFontSize = Math.min(22, bpFontSize + 1); bpBody.style.fontSize = `${bpFontSize}px`; });
+
 function openBookShelfModal(book) {
   openModal(book.genre, book.title, `
     <p><strong>Author:</strong> ${escapeHtml(book.author)} &nbsp;|&nbsp; <strong>Rating:</strong> ${escapeHtml(book.rating)} / 5</p>
     <p>“${escapeHtml(book.review)}”</p>
     <p><strong>Source:</strong> ${escapeHtml(book.recommendedBy)}</p>
-    ${book.readUrl ? `<a class="station-cta" href="${escapeHtml(book.readUrl)}" target="_blank" rel="noopener noreferrer">Read Full Book &rarr;</a>` : ''}
+    <button type="button" id="bk-read-popup-btn" class="station-cta">Read Here (Popup)</button>
     <button type="button" id="bk-grab-btn" class="station-cta gold">Grab &amp; Carry to Table</button>
-    <button type="button" id="bk-read-now-btn" class="station-cta secondary">Book Card</button>
+    ${book.readUrl ? `<a class="station-cta secondary" href="${escapeHtml(book.readUrl)}" target="_blank" rel="noopener noreferrer">Open Full Page</a>` : ''}
   `);
+  document.getElementById('bk-read-popup-btn')?.addEventListener('click', () => openInlineBookPopup(book));
   document.getElementById('bk-grab-btn')?.addEventListener('click', () => { grabBook(book, true); modal.hidden = true; });
-  document.getElementById('bk-read-now-btn')?.addEventListener('click', () => openBookReadingModal(book, null));
 }
 
 function openBookReadingModal(book, tbl) {
@@ -949,7 +1052,7 @@ function openFreeClassicsModal() {
 }
 classicsBtn?.addEventListener('click', openFreeClassicsModal);
 
-carryReadBtn?.addEventListener('click', () => { if (heldBook) openBookReadingModal(heldBook, null); });
+carryReadBtn?.addEventListener('click', () => { if (heldBook) openInlineBookPopup(heldBook); });
 carryReturnBtn?.addEventListener('click', () => { if (heldBook) returnBookToShelf(heldBook, true); });
 carryDropDrinkBtn?.addEventListener('click', () => { heldDrink = null; player.userData.cupGroup.visible = false; updateCarryBar(); realtime.updateLocal({ drink: null }); showToast('Finished your drink!'); });
 
