@@ -428,27 +428,71 @@ function buildGondolaAisle(x, zCenter, length, booksSlice) {
   scene.add(g);
 }
 
-const sLen = 13.0;
-const b1 = BOOKS.slice(0, 7), b2 = BOOKS.slice(7, 14), b3 = BOOKS.slice(14, 21), b4 = BOOKS.slice(21, 27), b5 = BOOKS.slice(27);
-buildGondolaAisle(-25.2, -3.5, sLen, b1); addHangingAisleSign(-25.2, -3.5, 'AISLE 1', 'FICTION');
-buildGondolaAisle(-21.6, -3.5, sLen, b2); addHangingAisleSign(-21.6, -3.5, 'AISLE 2', 'SCI-FI');
-buildGondolaAisle(-18.0, -3.5, sLen, b3); addHangingAisleSign(-18.0, -3.5, 'AISLE 3', 'CLASSICS');
-buildGondolaAisle(-14.4, -3.5, sLen, b4); addHangingAisleSign(-14.4, -3.5, 'AISLE 4', 'INDIAN AUTHORS');
-buildGondolaAisle(-11.2, -3.5, sLen, b5); addHangingAisleSign(-11.2, -3.5, 'AISLE 5', 'POETRY & MORE');
+// REAL 100% Readable Full-Length Books physically stocked on the 5 Grand Library aisles!
+const READABLE_SHELF_BOOKS = [
+  // Aisle 1 — Fiction & Adventure
+  { id: 'pg-1342', title: 'Pride and Prejudice', author: 'Jane Austen', genre: 'Fiction', rating: '4.9', spineColor: '#C4161C', readUrl: 'https://www.gutenberg.org/ebooks/1342.html.images', review: 'Sharp wit, timeless romance, and sparkling social comedy.', recommendedBy: 'Grand Library Shelf' },
+  { id: 'pg-11', title: "Alice's Adventures in Wonderland", author: 'Lewis Carroll', genre: 'Fiction', rating: '4.8', spineColor: '#0B3C49', readUrl: 'https://www.gutenberg.org/ebooks/11.html.images', review: 'Fall down the rabbit hole into literature’s strangest dreamscape.', recommendedBy: 'Grand Library Shelf' },
+  { id: 'pg-120', title: 'Treasure Island', author: 'Robert Louis Stevenson', genre: 'Adventure', rating: '4.7', spineColor: '#8C5E3C', readUrl: 'https://www.gutenberg.org/ebooks/120.html.images', review: 'Maps, mutiny, and Long John Silver on the high seas.', recommendedBy: 'Grand Library Shelf' },
+  { id: 'pg-1184', title: 'The Count of Monte Cristo', author: 'Alexandre Dumas', genre: 'Adventure', rating: '4.9', spineColor: '#1D1F21', readUrl: 'https://www.gutenberg.org/ebooks/1184.html.images', review: 'The ultimate tale of betrayal, patience, and grand revenge.', recommendedBy: 'Grand Library Shelf' },
+  { id: 'pg-2701', title: 'Moby-Dick', author: 'Herman Melville', genre: 'Fiction', rating: '4.6', spineColor: '#0B3C49', readUrl: 'https://www.gutenberg.org/ebooks/2701.html.images', review: 'Obsession and the boundless ocean in roaring prose.', recommendedBy: 'Grand Library Shelf' },
+  { id: 'pg-1260', title: 'Jane Eyre', author: 'Charlotte Brontë', genre: 'Fiction', rating: '4.8', spineColor: '#F2B544', readUrl: 'https://www.gutenberg.org/ebooks/1260.html.images', review: 'Fierce independence inside a brooding Gothic manor.', recommendedBy: 'Grand Library Shelf' },
+  // Aisle 2 — Sci-Fi & Gothic
+  { id: 'pg-84', title: 'Frankenstein', author: 'Mary Shelley', genre: 'Sci-Fi', rating: '4.8', spineColor: '#0B3C49', readUrl: 'https://www.gutenberg.org/ebooks/84.html.images', review: 'The birth of modern science fiction and lonely ambition.', recommendedBy: 'Grand Library Shelf' },
+  { id: 'pg-35', title: 'The Time Machine', author: 'H. G. Wells', genre: 'Sci-Fi', rating: '4.7', spineColor: '#C4161C', readUrl: 'https://www.gutenberg.org/ebooks/35.html.images', review: 'A Victorian inventor journeys to the end of human civilization.', recommendedBy: 'Grand Library Shelf' },
+  { id: 'pg-36', title: 'The War of the Worlds', author: 'H. G. Wells', genre: 'Sci-Fi', rating: '4.7', spineColor: '#1D1F21', readUrl: 'https://www.gutenberg.org/ebooks/36.html.images', review: 'Martian tripods invade Earth in the original alien thriller.', recommendedBy: 'Grand Library Shelf' },
+  { id: 'pg-345', title: 'Dracula', author: 'Bram Stoker', genre: 'Gothic', rating: '4.8', spineColor: '#8F151A', readUrl: 'https://www.gutenberg.org/ebooks/345.html.images', review: 'Letters, diaries, and midnight terror across Transylvania.', recommendedBy: 'Grand Library Shelf' },
+  { id: 'pg-43', title: 'Dr Jekyll and Mr Hyde', author: 'Robert Louis Stevenson', genre: 'Gothic', rating: '4.7', spineColor: '#0B3C49', readUrl: 'https://www.gutenberg.org/ebooks/43.html.images', review: 'London fog and the terrifying duality of human nature.', recommendedBy: 'Grand Library Shelf' },
+  { id: 'pg-164', title: 'Twenty Thousand Leagues Under the Sea', author: 'Jules Verne', genre: 'Sci-Fi', rating: '4.8', spineColor: '#F2B544', readUrl: 'https://www.gutenberg.org/ebooks/164.html.images', review: 'Captain Nemo’s Nautilus dives into deep-sea wonders.', recommendedBy: 'Grand Library Shelf' },
+  // Aisle 3 — World Classics
+  { id: 'pg-174', title: 'The Picture of Dorian Gray', author: 'Oscar Wilde', genre: 'Classics', rating: '4.8', spineColor: '#1D1F21', readUrl: 'https://www.gutenberg.org/ebooks/174.html.images', review: 'A portrait ages while its vain master stays eternally young.', recommendedBy: 'Grand Library Shelf' },
+  { id: 'pg-5200', title: 'Metamorphosis', author: 'Franz Kafka', genre: 'Classics', rating: '4.7', spineColor: '#8C5E3C', readUrl: 'https://www.gutenberg.org/ebooks/5200.html.images', review: 'Gregor Samsa wakes up transformed in an unforgettable parable.', recommendedBy: 'Grand Library Shelf' },
+  { id: 'pg-2554', title: 'Crime and Punishment', author: 'Fyodor Dostoevsky', genre: 'Classics', rating: '4.9', spineColor: '#C4161C', readUrl: 'https://www.gutenberg.org/ebooks/2554.html.images', review: 'A gripping psychological descent into guilt and redemption.', recommendedBy: 'Grand Library Shelf' },
+  { id: 'pg-98', title: 'A Tale of Two Cities', author: 'Charles Dickens', genre: 'Classics', rating: '4.8', spineColor: '#0B3C49', readUrl: 'https://www.gutenberg.org/ebooks/98.html.images', review: 'It was the best of times, it was the worst of times.', recommendedBy: 'Grand Library Shelf' },
+  { id: 'pg-64317', title: 'The Great Gatsby', author: 'F. Scott Fitzgerald', genre: 'Classics', rating: '4.8', spineColor: '#F2B544', readUrl: 'https://www.gutenberg.org/ebooks/64317.html.images', review: 'Jazz Age glamour, green lights, and tragic American dreams.', recommendedBy: 'Grand Library Shelf' },
+  { id: 'pg-768', title: 'Wuthering Heights', author: 'Emily Brontë', genre: 'Classics', rating: '4.7', spineColor: '#6E492D', readUrl: 'https://www.gutenberg.org/ebooks/768.html.images', review: 'Wild moors and ferocious, haunting devotion.', recommendedBy: 'Grand Library Shelf' },
+  // Aisle 4 — Indian & Bengali Authors
+  { id: 'pg-7164', title: 'Gitanjali', author: 'Rabindranath Tagore', genre: 'Indian Authors', rating: '4.9', spineColor: '#F2B544', readUrl: 'https://www.gutenberg.org/ebooks/7164.html.images', review: 'Tagore’s Nobel Prize-winning song offerings of spirit and nature.', recommendedBy: 'Grand Library Shelf' },
+  { id: 'pg-7166', title: 'The Home and the World', author: 'Rabindranath Tagore', genre: 'Indian Authors', rating: '4.9', spineColor: '#0B3C49', readUrl: 'https://www.gutenberg.org/ebooks/7166.html.images', review: 'Love, freedom, and the cost of ideology in early Bengal.', recommendedBy: 'Grand Library Shelf' },
+  { id: 'pg-230', title: 'The Crescent Moon', author: 'Rabindranath Tagore', genre: 'Indian Authors', rating: '4.8', spineColor: '#C4161C', readUrl: 'https://www.gutenberg.org/ebooks/230.html.images', review: 'Luminous child-poems full of sky, river, and tenderness.', recommendedBy: 'Grand Library Shelf' },
+  { id: 'pg-40407', title: 'Sadhana: The Realisation of Life', author: 'Rabindranath Tagore', genre: 'Indian Authors', rating: '4.8', spineColor: '#8C5E3C', readUrl: 'https://www.gutenberg.org/ebooks/40407.html.images', review: 'Tagore’s timeless lectures on harmony between self and world.', recommendedBy: 'Grand Library Shelf' },
+  { id: 'pg-1661', title: 'The Adventures of Sherlock Holmes', author: 'Arthur Conan Doyle', genre: 'Mystery', rating: '4.9', spineColor: '#1D1F21', readUrl: 'https://www.gutenberg.org/ebooks/1661.html.images', review: 'Twelve razor-sharp mysteries solved from 221B Baker Street.', recommendedBy: 'Grand Library Shelf' },
+  { id: 'pg-2852', title: 'The Hound of the Baskervilles', author: 'Arthur Conan Doyle', genre: 'Mystery', rating: '4.9', spineColor: '#0B3C49', readUrl: 'https://www.gutenberg.org/ebooks/2852.html.images', review: 'Sherlock Holmes faces a spectral curse on the misty moor.', recommendedBy: 'Grand Library Shelf' },
+  // Aisle 5 — Poetry, Philosophy & Essays
+  { id: 'pg-1322', title: 'Leaves of Grass', author: 'Walt Whitman', genre: 'Poetry', rating: '4.8', spineColor: '#C4161C', readUrl: 'https://www.gutenberg.org/ebooks/1322.html.images', review: 'Exuberant free verse celebrating life, cosmos, and humanity.', recommendedBy: 'Grand Library Shelf' },
+  { id: 'pg-2147', title: 'The Works of Edgar Allan Poe', author: 'Edgar Allan Poe', genre: 'Poetry', rating: '4.8', spineColor: '#1D1F21', readUrl: 'https://www.gutenberg.org/ebooks/2147.html.images', review: 'Haunting tales and melodic poems of shadow and suspense.', recommendedBy: 'Grand Library Shelf' },
+  { id: 'pg-2680', title: 'Meditations', author: 'Marcus Aurelius', genre: 'Philosophy', rating: '4.9', spineColor: '#F2B544', readUrl: 'https://www.gutenberg.org/ebooks/2680.html.images', review: 'Private Stoic journal notes on calm, virtue, and clarity.', recommendedBy: 'Grand Library Shelf' },
+  { id: 'pg-132', title: 'The Art of War', author: 'Sun Tzu', genre: 'Philosophy', rating: '4.7', spineColor: '#8F151A', readUrl: 'https://www.gutenberg.org/ebooks/132.html.images', review: 'Concise ancient strategy that still shapes modern thought.', recommendedBy: 'Grand Library Shelf' },
+  { id: 'pg-1497', title: 'The Republic', author: 'Plato', genre: 'Philosophy', rating: '4.8', spineColor: '#0B3C49', readUrl: 'https://www.gutenberg.org/ebooks/1497.html.images', review: 'Justice, truth, and the allegory of the cave.', recommendedBy: 'Grand Library Shelf' },
+  { id: 'pg-46', title: 'A Christmas Carol', author: 'Charles Dickens', genre: 'Classics', rating: '4.8', spineColor: '#C4161C', readUrl: 'https://www.gutenberg.org/ebooks/46.html.images', review: 'A warm ghost story about generosity and second chances.', recommendedBy: 'Grand Library Shelf' }
+];
 
-// 70K+ Digital Library Search Kiosk Desk (right inside Grand Library entrance!)
-const kiosk = new THREE.Mesh(new THREE.BoxGeometry(3.8, 1.1, 1.3), trimTealMat);
-kiosk.position.set(-18.0, 0.55, 8.2); kiosk.castShadow = true; scene.add(kiosk);
-const kioskTop = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.1, 1.45), marigoldMat);
-kioskTop.position.set(-18.0, 1.13, 8.2); scene.add(kioskTop);
-const kioskScreen = new THREE.Mesh(
-  new THREE.BoxGeometry(2.6, 1.5, 0.14),
-  new THREE.MeshStandardMaterial({ map: makeSignTexture('CLICK TO SEARCH', '70,000+ BOOKS', 'Internet Archive & Gutenberg') })
-);
-kioskScreen.position.set(-18.0, 1.98, 8.2); scene.add(kioskScreen);
-registerInteractive(kiosk, 'Search 70,000+ Free Books (In-World Reader)', openFreeClassicsModal);
-registerInteractive(kioskTop, 'Search 70,000+ Free Books (In-World Reader)', openFreeClassicsModal);
-registerInteractive(kioskScreen, 'Search 70,000+ Free Books (In-World Reader)', openFreeClassicsModal);
+const sLen = 13.0;
+const b1 = READABLE_SHELF_BOOKS.slice(0, 6);
+const b2 = READABLE_SHELF_BOOKS.slice(6, 12);
+const b3 = READABLE_SHELF_BOOKS.slice(12, 18);
+const b4 = READABLE_SHELF_BOOKS.slice(18, 24);
+const b5 = READABLE_SHELF_BOOKS.slice(24);
+buildGondolaAisle(-25.2, -3.5, sLen, b1); addHangingAisleSign(-25.2, -3.5, 'AISLE 1', 'FICTION');
+buildGondolaAisle(-21.6, -3.5, sLen, b2); addHangingAisleSign(-21.6, -3.5, 'AISLE 2', 'SCI-FI & GOTHIC');
+buildGondolaAisle(-18.0, -3.5, sLen, b3); addHangingAisleSign(-18.0, -3.5, 'AISLE 3', 'CLASSICS');
+buildGondolaAisle(-14.4, -3.5, sLen, b4); addHangingAisleSign(-14.4, -3.5, 'AISLE 4', 'INDIAN & MYSTERY');
+buildGondolaAisle(-11.2, -3.5, sLen, b5); addHangingAisleSign(-11.2, -3.5, 'AISLE 5', 'POETRY & MIND');
+
+// Wooden Library Reading Desk right at the Grand Library entrance (replaces giant kiosk panel!)
+const libDesk = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.92, 1.4), darkWoodMat);
+libDesk.position.set(-18.0, 0.46, 8.2); libDesk.castShadow = true; scene.add(libDesk);
+const libDeskTop = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.1, 1.55), woodMat);
+libDeskTop.position.set(-18.0, 0.95, 8.2); scene.add(libDeskTop);
+// Stacked real display books on the desk
+[0xC4161C, 0xF2B544, 0x0B3C49, 0xF6F1E7].forEach((col, i) => {
+  const sb = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.12, 0.34), new THREE.MeshStandardMaterial({ color: col, roughness: 0.65 }));
+  sb.position.set(-18.8 + (i > 1 ? 1.6 : 0), 1.06 + (i % 2) * 0.125, 8.2);
+  sb.rotation.y = (i % 2 === 0 ? 0.18 : -0.14);
+  sb.castShadow = true; scene.add(sb);
+});
+registerInteractive(libDesk, 'Browse More Free Books (Search Catalog)', openFreeClassicsModal);
+registerInteractive(libDeskTop, 'Browse More Free Books (Search Catalog)', openFreeClassicsModal);
 
 // --- B. CENTER ROOM: GRAND MAIN HALL (Screen, Events, Stage, Seats, Check-in) ---
 const SCREEN_SLIDES = [
@@ -704,9 +748,10 @@ function openBookShelfModal(book) {
   openModal(book.genre, book.title, `
     <p><strong>Author:</strong> ${escapeHtml(book.author)} &nbsp;|&nbsp; <strong>Rating:</strong> ${escapeHtml(book.rating)} / 5</p>
     <p>“${escapeHtml(book.review)}”</p>
-    <p><strong>Recommended by:</strong> ${escapeHtml(book.recommendedBy)}</p>
-    <button type="button" id="bk-grab-btn" class="station-cta">Grab Book</button>
-    <button type="button" id="bk-read-now-btn" class="station-cta secondary">Read / Preview</button>
+    <p><strong>Source:</strong> ${escapeHtml(book.recommendedBy)}</p>
+    ${book.readUrl ? `<a class="station-cta" href="${escapeHtml(book.readUrl)}" target="_blank" rel="noopener noreferrer">Read Full Book &rarr;</a>` : ''}
+    <button type="button" id="bk-grab-btn" class="station-cta gold">Grab &amp; Carry to Table</button>
+    <button type="button" id="bk-read-now-btn" class="station-cta secondary">Book Card</button>
   `);
   document.getElementById('bk-grab-btn')?.addEventListener('click', () => { grabBook(book, true); modal.hidden = true; });
   document.getElementById('bk-read-now-btn')?.addEventListener('click', () => openBookReadingModal(book, null));
@@ -850,9 +895,12 @@ realtime.on('peer_leave', (p) => {
   updateOnlineCount(); showToast(`${p.name || 'A reader'} left`, 'leave'); addChatMessage('', `${p.name || 'A reader'} left.`, true);
 });
 realtime.on('chat', ({ name, zone, text }) => addChatMessage(`${name} (${zone || 'World'})`, text, false));
-realtime.on('book_grab', ({ name, bookId }) => { const b = BOOKS.find((x) => x.id === bookId); if (b) showToast(`${name} grabbed "${b.title}"`); });
-realtime.on('book_place', ({ name, bookId, tableId }) => { const b = BOOKS.find((x) => x.id === bookId); const t = tables.find((x) => x.id === tableId); if (b && t) { placeBookOnTable(b, t, false); showToast(`${name} placed "${b.title}" on ${t.label}`); } });
-realtime.on('book_return', ({ bookId }) => { const b = BOOKS.find((x) => x.id === bookId); if (b) returnBookToShelf(b, false); });
+function findBookById(id) {
+  return READABLE_SHELF_BOOKS.find((x) => x.id === id) || BOOKS.find((x) => x.id === id);
+}
+realtime.on('book_grab', ({ name, bookId }) => { const b = findBookById(bookId); if (b) showToast(`${name} grabbed "${b.title}"`); });
+realtime.on('book_place', ({ name, bookId, tableId }) => { const b = findBookById(bookId); const t = tables.find((x) => x.id === tableId); if (b && t) { placeBookOnTable(b, t, false); showToast(`${name} placed "${b.title}" on ${t.label}`); } });
+realtime.on('book_return', ({ bookId }) => { const b = findBookById(bookId); if (b) returnBookToShelf(b, false); });
 realtime.on('drink', ({ name, drink }) => { if (drink) showToast(`${name} ordered ${drink}`); });
 realtime.on('checkin', (entry) => { guestbook.push(entry); addChatMessage('', `${entry.name} (${entry.dept}) checked in!`, true); });
 realtime.on('screen_slide', ({ idx }) => setScreenSlide(idx, false));
