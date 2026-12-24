@@ -436,3 +436,14 @@ window.BOOKMARKED_DATA = {
     }
   ]
 };
+
+// OPTIONAL GLOBAL REALTIME CONFIG
+// Zero setup required for same-device / multi-tab realtime (uses BroadcastChannel).
+// To enable worldwide realtime people entering/leaving on Vercel or GitHub Pages,
+// drop in a free Supabase project's URL + anon key OR a WebSocket URL below.
+window.BOOKMARKED_REALTIME = {
+  room: 'bookmarked-tiu-main',
+  supabaseUrl: '',
+  supabaseAnonKey: '',
+  wsUrl: ''
+};

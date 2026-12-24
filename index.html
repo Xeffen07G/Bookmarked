@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BOOKMARKED — Virtual Library House | TIU WB</title>
-  <meta name="description" content="Enter the interactive 3D BOOKMARKED Virtual Library House. Pick your character, explore zones, browse 32 books, sit in the auditorium, chat, and join club calls." />
+  <title>BOOKMARKED — Virtual Library World | TIU WB</title>
+  <meta name="description" content="Step into the interactive 3D BOOKMARKED Virtual Library World. Check in at reception, grab books from the Bookshelf Room, read at the Cafe, switch camera views, chat, and join calls." />
   <link rel="canonical" href="https://xeffen07g.github.io/Bookmarked/" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -27,7 +27,7 @@
       --teal: #0B3C49;
       --cream: #F6F1E7;
       --ink: #141414;
-      --hud-bg: rgba(16, 20, 24, 0.86);
+      --hud-bg: rgba(14, 19, 23, 0.88);
       --hud-border: 1px solid rgba(246, 241, 231, 0.2);
       --font-display: 'Libre Baskerville', Georgia, serif;
       --font-sans: 'Source Sans 3', sans-serif;
@@ -64,21 +64,35 @@
     .world-label {
       position: absolute;
       transform: translate(-50%, -100%);
-      background: rgba(16, 20, 24, 0.84);
+      background: rgba(14, 19, 23, 0.86);
       color: var(--cream);
       border: 1px solid rgba(246, 241, 231, 0.24);
       border-radius: 999px;
       padding: 3px 10px;
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       font-weight: 700;
       white-space: nowrap;
       backdrop-filter: blur(4px);
+    }
+
+    .world-label.room-sign {
+      background: rgba(11, 60, 73, 0.9);
+      border-color: rgba(242, 181, 68, 0.55);
+      color: var(--marigold);
+      font-size: 0.74rem;
+      letter-spacing: 0.04em;
     }
 
     .world-label.player-tag {
       background: var(--marigold);
       color: var(--ink);
       border-color: var(--ink);
+    }
+
+    .world-label.peer-tag {
+      background: #22C55E;
+      color: #091B10;
+      border-color: #091B10;
     }
 
     .world-label .dot {
@@ -92,19 +106,19 @@
     }
 
     /* =====================================================================
-       CHARACTER CREATOR ENTRY OVERLAY (Floats over live orbiting 3D House)
+       CHARACTER CREATOR ENTRY OVERLAY
        ===================================================================== */
     .entry-overlay {
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: rgba(8, 28, 34, 0.48);
+      background: rgba(8, 28, 34, 0.5);
       backdrop-filter: blur(4px);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 1.25rem;
-      transition: opacity 0.45s ease;
+      transition: opacity 0.4s ease;
     }
     .entry-overlay.hidden {
       opacity: 0;
@@ -117,9 +131,9 @@
       color: var(--cream);
       border: 1px solid rgba(242, 181, 68, 0.45);
       border-radius: 16px;
-      padding: 2rem;
+      padding: 1.9rem;
       backdrop-filter: blur(14px);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
     }
 
     .entry-kicker {
@@ -132,29 +146,26 @@
 
     .entry-card h1 {
       font-family: var(--font-display);
-      font-size: 2rem;
-      margin: 0.35rem 0 0.25rem;
+      font-size: 1.95rem;
+      margin: 0.3rem 0 0.25rem;
       color: var(--cream);
     }
 
     .entry-sub {
-      margin: 0 0 1.4rem;
-      font-size: 0.94rem;
-      color: rgba(246, 241, 231, 0.8);
+      margin: 0 0 1.25rem;
+      font-size: 0.92rem;
+      color: rgba(246, 241, 231, 0.82);
     }
 
-    .entry-field {
-      margin-bottom: 1.15rem;
-    }
-
+    .entry-field { margin-bottom: 1.05rem; }
     .entry-field label {
       display: block;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: rgba(246, 241, 231, 0.85);
-      margin-bottom: 0.45rem;
+      margin-bottom: 0.4rem;
     }
 
     .entry-input, .entry-select {
@@ -162,18 +173,13 @@
       padding: 10px 14px;
       border-radius: var(--radius);
       border: 1px solid rgba(246, 241, 231, 0.25);
-      background: rgba(20, 20, 20, 0.85);
+      background: rgba(20, 20, 20, 0.88);
       color: var(--cream);
       font-family: var(--font-sans);
       font-size: 1rem;
     }
 
-    .swatch-row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
+    .swatch-row { display: flex; gap: 10px; flex-wrap: wrap; }
     .swatch-btn {
       width: 34px;
       height: 34px;
@@ -187,17 +193,12 @@
       transform: scale(1.14);
     }
 
-    .style-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
+    .style-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .style-btn {
       padding: 8px;
       border-radius: var(--radius);
       border: 1px solid rgba(246, 241, 231, 0.22);
-      background: rgba(255, 255, 255, 0.05);
+      background: rgba(255, 255, 255, 0.06);
       color: var(--cream);
       font-family: var(--font-sans);
       font-size: 0.86rem;
@@ -212,7 +213,7 @@
 
     .enter-btn {
       width: 100%;
-      margin-top: 0.5rem;
+      margin-top: 0.45rem;
       padding: 13px;
       border: none;
       border-radius: var(--radius);
@@ -226,17 +227,17 @@
     .enter-btn:hover { background: #a81217; }
 
     /* =====================================================================
-       IN-GAME HUD
+       IN-GAME TOP HUD
        ===================================================================== */
     .hud-top {
       position: fixed;
-      top: 14px;
-      left: 14px;
-      right: 14px;
+      top: 12px;
+      left: 12px;
+      right: 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       pointer-events: none;
       z-index: 25;
       flex-wrap: wrap;
@@ -245,8 +246,9 @@
     .hud-group {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       pointer-events: auto;
+      flex-wrap: wrap;
     }
 
     .hud-pill {
@@ -254,23 +256,77 @@
       color: var(--cream);
       border: var(--hud-border);
       border-radius: 999px;
-      padding: 7px 14px;
-      font-size: 0.82rem;
+      padding: 6px 12px;
+      font-size: 0.8rem;
       font-weight: 700;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       backdrop-filter: blur(8px);
       cursor: pointer;
       font-family: var(--font-sans);
     }
     .hud-pill:hover { border-color: var(--marigold); color: var(--marigold); }
+    .hud-pill.active { background: var(--marigold); color: var(--ink); border-color: var(--marigold); }
     .hud-brand { font-family: var(--font-display); color: var(--marigold); cursor: default; }
     .hud-brand:hover { border-color: rgba(246, 241, 231, 0.2); }
     .hud-live-dot { width: 8px; height: 8px; border-radius: 50%; background: #4ADE80; }
 
-    /* Proximity Call Prompt */
+    .cam-group {
+      display: inline-flex;
+      background: var(--hud-bg);
+      border: var(--hud-border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+      backdrop-filter: blur(8px);
+    }
+    .cam-btn {
+      background: transparent;
+      color: var(--cream);
+      border: none;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cam-btn:hover { background: rgba(246, 241, 231, 0.14); }
+    .cam-btn.active { background: var(--marigold); color: var(--ink); }
+
+    /* Live Enter/Leave Toasts */
+    .toast-stack {
+      position: fixed;
+      top: 62px;
+      left: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 32;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--hud-bg);
+      border-left: 3px solid var(--marigold);
+      color: var(--cream);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      backdrop-filter: blur(8px);
+      animation: toastIn 0.25s ease;
+    }
+    .toast.join { border-left-color: #4ADE80; }
+    .toast.leave { border-left-color: #F87171; }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(-10px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* Proximity Call Banner */
     .zone-call-banner {
       position: fixed;
       top: 62px;
@@ -286,25 +342,59 @@
       gap: 10px;
       z-index: 26;
       backdrop-filter: blur(8px);
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 700;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease;
+      white-space: nowrap;
     }
     .zone-call-banner.visible { opacity: 1; pointer-events: auto; }
-
     .banner-call-btn {
       background: #22C55E;
       color: #0B1912;
       border: none;
       border-radius: 999px;
-      padding: 5px 14px;
+      padding: 4px 12px;
       font-family: var(--font-sans);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
     }
+
+    /* Held Book / Drink Action Bar */
+    .carry-bar {
+      position: fixed;
+      bottom: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--hud-bg);
+      border: 1px solid rgba(242, 181, 68, 0.6);
+      border-radius: 999px;
+      padding: 6px 10px 6px 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      z-index: 26;
+      backdrop-filter: blur(10px);
+      max-width: calc(100vw - 24px);
+    }
+    .carry-bar[hidden] { display: none; }
+    .carry-chip {
+      background: rgba(246, 241, 231, 0.12);
+      color: var(--cream);
+      border: 1px solid rgba(246, 241, 231, 0.22);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      white-space: nowrap;
+    }
+    .carry-chip.primary { background: var(--marigold); color: var(--ink); border-color: var(--marigold); }
 
     /* Hover Tooltip */
     .hover-tooltip {
@@ -316,7 +406,7 @@
       border: 1px solid rgba(242, 181, 68, 0.6);
       border-radius: 6px;
       padding: 4px 10px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       opacity: 0;
       transform: translate(-50%, -135%);
@@ -327,19 +417,19 @@
     /* Bottom Game Dock */
     .hud-dock {
       position: fixed;
-      bottom: 16px;
+      bottom: 14px;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       background: var(--hud-bg);
       border: var(--hud-border);
       border-radius: 999px;
-      padding: 6px 10px;
+      padding: 5px 9px;
       z-index: 25;
       backdrop-filter: blur(10px);
-      max-width: calc(100vw - 20px);
+      max-width: calc(100vw - 16px);
       overflow-x: auto;
       scrollbar-width: none;
     }
@@ -350,9 +440,9 @@
       color: var(--cream);
       border: 1px solid transparent;
       border-radius: 999px;
-      padding: 7px 12px;
+      padding: 6px 11px;
       font-family: var(--font-sans);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -361,17 +451,16 @@
     .dock-btn.active { background: var(--marigold); color: var(--ink); }
     .dock-btn.danger { background: var(--crimson); color: var(--cream); }
     .dock-btn.mic-on { background: #22C55E; color: #0B1912; }
-
-    .dock-divider { width: 1px; height: 20px; background: rgba(246, 241, 231, 0.22); flex-shrink: 0; }
-    .dock-count { font-size: 0.78rem; font-weight: 700; color: var(--marigold); padding: 0 8px; white-space: nowrap; }
+    .dock-divider { width: 1px; height: 18px; background: rgba(246, 241, 231, 0.22); flex-shrink: 0; }
+    .dock-count { font-size: 0.76rem; font-weight: 700; color: #4ADE80; padding: 0 7px; white-space: nowrap; }
 
     /* Slide-out Room Chat Drawer */
     .chat-drawer {
       position: fixed;
-      top: 66px;
-      right: 14px;
-      bottom: 76px;
-      width: min(320px, calc(100vw - 28px));
+      top: 62px;
+      right: 12px;
+      bottom: 72px;
+      width: min(320px, calc(100vw - 24px));
       background: var(--hud-bg);
       border: var(--hud-border);
       border-radius: 14px;
@@ -382,41 +471,39 @@
       overflow: hidden;
     }
     .chat-drawer[hidden] { display: none; }
-
     .chat-header {
-      padding: 12px 16px;
+      padding: 11px 14px;
       border-bottom: var(--hud-border);
       display: flex;
       align-items: center;
       justify-content: space-between;
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
-
     .chat-messages {
       flex: 1;
       overflow-y: auto;
-      padding: 12px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      font-size: 0.88rem;
+      gap: 8px;
+      font-size: 0.85rem;
     }
-
     .chat-msg {
       background: rgba(246, 241, 231, 0.08);
       border-radius: 8px;
-      padding: 8px 10px;
+      padding: 7px 10px;
+      word-wrap: break-word;
     }
-    .chat-msg strong { color: var(--marigold); display: block; font-size: 0.78rem; margin-bottom: 2px; }
-
-    .chat-form {
-      display: flex;
-      gap: 6px;
-      padding: 10px;
-      border-top: var(--hud-border);
+    .chat-msg.system {
+      background: rgba(242, 181, 68, 0.14);
+      color: var(--marigold);
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      text-align: center;
     }
-
+    .chat-msg strong { color: var(--marigold); display: block; font-size: 0.75rem; margin-bottom: 2px; }
+    .chat-form { display: flex; gap: 6px; padding: 9px; border-top: var(--hud-border); }
     .chat-input {
       flex: 1;
       padding: 8px 10px;
@@ -426,7 +513,6 @@
       color: var(--cream);
       font-family: var(--font-sans);
     }
-
     .chat-send {
       background: var(--marigold);
       color: var(--ink);
@@ -440,11 +526,11 @@
     /* Mobile D-Pad */
     .mobile-dpad {
       position: fixed;
-      bottom: 74px;
-      left: 14px;
+      bottom: 70px;
+      left: 12px;
       display: none;
-      grid-template-columns: repeat(3, 40px);
-      grid-template-rows: repeat(2, 40px);
+      grid-template-columns: repeat(3, 38px);
+      grid-template-rows: repeat(2, 38px);
       gap: 4px;
       z-index: 24;
     }
@@ -454,14 +540,13 @@
       border: var(--hud-border);
       border-radius: 6px;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       touch-action: none;
     }
     .dpad-up { grid-column: 2; grid-row: 1; }
     .dpad-left { grid-column: 1; grid-row: 2; }
     .dpad-down { grid-column: 2; grid-row: 2; }
     .dpad-right { grid-column: 3; grid-row: 2; }
-
     @media (pointer: coarse), (max-width: 768px) {
       .mobile-dpad { display: grid; }
     }
@@ -479,7 +564,6 @@
       backdrop-filter: blur(4px);
     }
     .station-modal[hidden] { display: none; }
-
     .station-card {
       position: relative;
       width: min(540px, 100%);
@@ -488,9 +572,8 @@
       background: var(--cream);
       color: var(--ink);
       border-radius: 12px;
-      padding: 2rem;
+      padding: 1.9rem;
     }
-
     .station-close {
       position: absolute;
       top: 14px;
@@ -505,7 +588,6 @@
       font-weight: 700;
       cursor: pointer;
     }
-
     .station-tag {
       display: inline-block;
       font-size: 0.72rem;
@@ -516,26 +598,47 @@
       color: var(--ink);
       padding: 3px 10px;
       border-radius: var(--radius);
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.65rem;
     }
-
-    .station-card h2 { font-family: var(--font-display); margin: 0 0 0.5rem; font-size: 1.5rem; }
+    .station-card h2 { font-family: var(--font-display); margin: 0 0 0.5rem; font-size: 1.45rem; }
     .station-cta {
       display: inline-block;
-      margin-top: 0.9rem;
+      margin-top: 0.75rem;
+      margin-right: 0.5rem;
       background: var(--crimson);
       color: var(--cream);
-      padding: 10px 18px;
+      padding: 9px 16px;
       border-radius: var(--radius);
       text-decoration: none;
       font-weight: 700;
       border: none;
       cursor: pointer;
       font-family: var(--font-sans);
-      font-size: 0.95rem;
+      font-size: 0.9rem;
     }
+    .station-cta.secondary { background: var(--teal); color: var(--cream); }
+    .station-cta.gold { background: var(--marigold); color: var(--ink); }
 
-    .modal-form { display: grid; gap: 0.75rem; margin-top: 0.75rem; }
+    .modal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.6rem;
+      margin-top: 0.8rem;
+    }
+    .menu-card {
+      border: 1px solid rgba(20, 20, 20, 0.15);
+      border-radius: 8px;
+      padding: 0.7rem;
+      background: rgba(255, 255, 255, 0.65);
+      cursor: pointer;
+      text-align: left;
+      font-family: var(--font-sans);
+    }
+    .menu-card:hover { border-color: var(--crimson); background: #fff; }
+    .menu-card strong { display: block; color: var(--ink); font-size: 0.94rem; }
+    .menu-card span { color: rgba(20, 20, 20, 0.7); font-size: 0.8rem; }
+
+    .modal-form { display: grid; gap: 0.7rem; margin-top: 0.75rem; }
     .modal-form input, .modal-form select {
       padding: 9px 12px;
       border: 1px solid rgba(20, 20, 20, 0.2);
@@ -546,15 +649,16 @@
   </style>
 </head>
 <body>
-  <canvas id="world-canvas" aria-label="BOOKMARKED Virtual Library House"></canvas>
+  <canvas id="world-canvas" aria-label="BOOKMARKED Virtual Library World"></canvas>
   <div id="labels-layer" aria-hidden="true"></div>
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
 
   <!-- Character Creator Entry Overlay -->
   <div id="entry-overlay" class="entry-overlay" role="dialog" aria-modal="true" aria-labelledby="entry-title">
     <div class="entry-card">
       <span class="entry-kicker">School of the Future, TIU West Bengal</span>
-      <h1 id="entry-title">BOOKMARKED</h1>
-      <p class="entry-sub">Pick your character and step straight into our interactive 3D library house.</p>
+      <h1 id="entry-title">BOOKMARKED World</h1>
+      <p class="entry-sub">Check in, grab books from the Bookshelf Room, place them on reading or cafe tables, switch camera views, and hang out live.</p>
 
       <div class="entry-field">
         <label for="char-name">Your Name</label>
@@ -583,17 +687,18 @@
       </div>
 
       <div class="entry-field">
-        <label for="start-zone">Start Zone</label>
+        <label for="start-zone">Spawn Room</label>
         <select id="start-zone" class="entry-select">
-          <option value="reception">Main Hall</option>
-          <option value="shelf">Bookshelf Wall (32 books)</option>
-          <option value="circle">Reading Circle (Voice Room)</option>
-          <option value="swap">Book Swap Corner</option>
+          <option value="checkin">Check-in Lobby</option>
+          <option value="books">Bookshelf Room (Grab 32 books)</option>
+          <option value="cafe">Reading Cafe</option>
+          <option value="stage">Main Hall &amp; Screen</option>
+          <option value="circle">Reading Circle (Call Zone)</option>
           <option value="board">Events Board</option>
         </select>
       </div>
 
-      <button type="button" id="enter-house-btn" class="enter-btn">Enter Library House &rarr;</button>
+      <button type="button" id="enter-house-btn" class="enter-btn">Enter Virtual World &rarr;</button>
     </div>
   </div>
 
@@ -601,37 +706,49 @@
   <div class="hud-top">
     <div class="hud-group">
       <span class="hud-pill hud-brand"><span class="hud-live-dot"></span>BOOKMARKED</span>
-      <span class="hud-pill" id="zone-indicator">Main Hall</span>
+      <span class="hud-pill" id="zone-indicator">Check-in Lobby</span>
+      <span class="hud-pill" id="live-status" title="Open a second browser tab to test live multi-user sync, or add Supabase keys in data.js for global players">Live · Multi-tab</span>
     </div>
     <div class="hud-group">
+      <div class="cam-group" role="group" aria-label="Camera views">
+        <button type="button" class="cam-btn active" data-cam="orbit" title="Shortcut: 1">Orbit</button>
+        <button type="button" class="cam-btn" data-cam="eagle" title="Shortcut: 2">Eagle Eye</button>
+        <button type="button" class="cam-btn" data-cam="screen" title="Shortcut: 3">Screen</button>
+        <button type="button" class="cam-btn" data-cam="person" title="Shortcut: 4">Person</button>
+      </div>
       <button type="button" id="music-btn" class="hud-pill">Sound off</button>
-      <button type="button" id="reset-cam-btn" class="hud-pill">Reset View</button>
       <button type="button" id="avatar-btn" class="hud-pill">Character</button>
-      <a href="classic.html" class="hud-pill">Classic View</a>
+      <a href="classic.html" class="hud-pill">Classic</a>
     </div>
   </div>
 
-  <!-- Proximity Zone Call Banner -->
+  <!-- Proximity Call Prompt -->
   <div id="zone-call-banner" class="zone-call-banner" aria-live="polite">
     <span id="zone-call-text">You entered Reading Circle</span>
     <button type="button" id="zone-call-join" class="banner-call-btn">Join Call</button>
   </div>
 
+  <!-- Held Book / Drink Action Bar -->
+  <div id="carry-bar" class="carry-bar" hidden>
+    <span id="carry-label">Holding: Book</span>
+    <button type="button" id="carry-read-btn" class="carry-chip primary">Read</button>
+    <button type="button" id="carry-return-btn" class="carry-chip">Return</button>
+    <button type="button" id="carry-drop-drink-btn" class="carry-chip" hidden>Finish Drink</button>
+  </div>
+
   <div id="hover-tooltip" class="hover-tooltip"></div>
 
   <!-- Slide-out Room Chat Drawer -->
-  <aside id="chat-drawer" class="chat-drawer" aria-label="House Chat" hidden>
+  <aside id="chat-drawer" class="chat-drawer" aria-label="World Chat" hidden>
     <div class="chat-header">
-      <span>House Chat</span>
+      <span>Live World Chat</span>
       <button type="button" id="chat-close" style="background:none;border:none;color:var(--cream);font-size:1.2rem;cursor:pointer;" aria-label="Close chat">&times;</button>
     </div>
     <div id="chat-messages" class="chat-messages">
-      <div class="chat-msg"><strong>Ananya (Reading Circle)</strong>Just started Part II of The Shadow Lines. Anyone joining the 4:30 PM meetup?</div>
-      <div class="chat-msg"><strong>Rohan (Bookshelf)</strong>Added Dune and Project Hail Mary to the Sci-Fi row!</div>
-      <div class="chat-msg"><strong>Meera (Book Swap)</strong>Wrap your mystery book with three clues for Jan 12.</div>
+      <div class="chat-msg system">Tip: Open this page in 2 tabs to see real players enter, walk, grab books &amp; chat live.</div>
     </div>
     <form id="chat-form" class="chat-form">
-      <input type="text" id="chat-input" class="chat-input" placeholder="Say hello..." maxlength="180" autocomplete="off" />
+      <input type="text" id="chat-input" class="chat-input" placeholder="Message everyone..." maxlength="180" autocomplete="off" />
       <button type="submit" class="chat-send">Send</button>
     </form>
   </aside>
@@ -645,24 +762,23 @@
   </div>
 
   <!-- Bottom Game Dock -->
-  <nav class="hud-dock" aria-label="Virtual House Controls">
-    <button type="button" class="dock-btn active" data-goto="stage">Stage</button>
-    <button type="button" class="dock-btn" data-goto="seating">Seats</button>
-    <button type="button" class="dock-btn" data-goto="shelf">Bookshelf</button>
+  <nav class="hud-dock" aria-label="Virtual World Controls">
+    <button type="button" class="dock-btn active" data-goto="checkin">Check-in</button>
+    <button type="button" class="dock-btn" data-goto="stage">Stage</button>
+    <button type="button" class="dock-btn" data-goto="books">Books Room</button>
+    <button type="button" class="dock-btn" data-goto="cafe">Cafe</button>
     <button type="button" class="dock-btn" data-goto="circle">Circle</button>
-    <button type="button" class="dock-btn" data-goto="swap">Swap</button>
     <button type="button" class="dock-btn" data-goto="board">Events</button>
-    <button type="button" class="dock-btn" data-goto="join">Join</button>
     <span class="dock-divider" aria-hidden="true"></span>
     <button type="button" id="sit-toggle-btn" class="dock-btn">Sit</button>
     <button type="button" id="mic-btn" class="dock-btn">Mic off</button>
     <button type="button" id="call-btn" class="dock-btn danger">Call</button>
     <button type="button" id="chat-btn" class="dock-btn">Chat</button>
     <span class="dock-divider" aria-hidden="true"></span>
-    <span class="dock-count">19 online</span>
+    <span class="dock-count" id="online-count">1 live</span>
   </nav>
 
-  <!-- Station / Book / Call / Join Modal -->
+  <!-- Station / Book / Cafe / Check-in / Call Modal -->
   <div id="station-modal" class="station-modal" role="dialog" aria-modal="true" hidden>
     <div class="station-card">
       <button type="button" id="station-close" class="station-close" aria-label="Close">&times;</button>
