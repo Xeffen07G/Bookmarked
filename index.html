@@ -3,683 +3,676 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BOOKMARKED: Different Readers, Shared Stories | TIU WB</title>
-  <meta name="description" content="BOOKMARKED is the college book club of School of the Future, Techno India University, West Bengal. Different Readers. Shared Stories." />
+  <title>BOOKMARKED — Virtual Library House | TIU WB</title>
+  <meta name="description" content="Enter the interactive 3D BOOKMARKED Virtual Library House. Pick your character, explore zones, browse 32 books, sit in the auditorium, chat, and join club calls." />
   <link rel="canonical" href="https://xeffen07g.github.io/Bookmarked/" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
-
-  <!-- Open Graph & Twitter Meta -->
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="BOOKMARKED: Different Readers, Shared Stories" />
-  <meta property="og:description" content="The college book club of School of the Future, Techno India University, West Bengal." />
-  <meta property="og:image" content="https://xeffen07g.github.io/Bookmarked/assets/og-image.svg" />
-  <meta property="og:url" content="https://xeffen07g.github.io/Bookmarked/" />
-  <meta name="twitter:card" content="summary_large_image" />
-
-  <!-- Organization Schema -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "BOOKMARKED, School of the Future Book Club",
-    "url": "https://xeffen07g.github.io/Bookmarked/",
-    "logo": "https://xeffen07g.github.io/Bookmarked/assets/favicon.svg",
-    "email": "bookmarked@technoindiauniversity.ac.in",
-    "parentOrganization": {
-      "@type": "CollegeOrUniversity",
-      "name": "Techno India University, West Bengal"
-    }
-  }
-  </script>
-
-  <!-- Google Fonts: Libre Baskerville (editorial book serif), Source Sans 3 (body), Caveat (margin note) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --crimson: #C4161C;
+      --marigold: #F2B544;
+      --teal: #0B3C49;
+      --cream: #F6F1E7;
+      --ink: #141414;
+      --hud-bg: rgba(16, 20, 24, 0.86);
+      --hud-border: 1px solid rgba(246, 241, 231, 0.2);
+      --font-display: 'Libre Baskerville', Georgia, serif;
+      --font-sans: 'Source Sans 3', sans-serif;
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #081C22;
+      color: var(--cream);
+      font-family: var(--font-sans);
+    }
+
+    #world-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    /* Floating World Labels */
+    #labels-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    .world-label {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      background: rgba(16, 20, 24, 0.84);
+      color: var(--cream);
+      border: 1px solid rgba(246, 241, 231, 0.24);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+      backdrop-filter: blur(4px);
+    }
+
+    .world-label.player-tag {
+      background: var(--marigold);
+      color: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .world-label .dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ADE80;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    /* =====================================================================
+       CHARACTER CREATOR ENTRY OVERLAY (Floats over live orbiting 3D House)
+       ===================================================================== */
+    .entry-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(8, 28, 34, 0.48);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      transition: opacity 0.45s ease;
+    }
+    .entry-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .entry-card {
+      width: min(440px, 100%);
+      background: var(--hud-bg);
+      color: var(--cream);
+      border: 1px solid rgba(242, 181, 68, 0.45);
+      border-radius: 16px;
+      padding: 2rem;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .entry-kicker {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--marigold);
+    }
+
+    .entry-card h1 {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      margin: 0.35rem 0 0.25rem;
+      color: var(--cream);
+    }
+
+    .entry-sub {
+      margin: 0 0 1.4rem;
+      font-size: 0.94rem;
+      color: rgba(246, 241, 231, 0.8);
+    }
+
+    .entry-field {
+      margin-bottom: 1.15rem;
+    }
+
+    .entry-field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(246, 241, 231, 0.85);
+      margin-bottom: 0.45rem;
+    }
+
+    .entry-input, .entry-select {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(246, 241, 231, 0.25);
+      background: rgba(20, 20, 20, 0.85);
+      color: var(--cream);
+      font-family: var(--font-sans);
+      font-size: 1rem;
+    }
+
+    .swatch-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .swatch-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid rgba(246, 241, 231, 0.4);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .swatch-btn.active {
+      border: 3px solid var(--marigold);
+      transform: scale(1.14);
+    }
+
+    .style-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .style-btn {
+      padding: 8px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(246, 241, 231, 0.22);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--cream);
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .style-btn.active {
+      background: var(--marigold);
+      color: var(--ink);
+      border-color: var(--marigold);
+    }
+
+    .enter-btn {
+      width: 100%;
+      margin-top: 0.5rem;
+      padding: 13px;
+      border: none;
+      border-radius: var(--radius);
+      background: var(--crimson);
+      color: var(--cream);
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .enter-btn:hover { background: #a81217; }
+
+    /* =====================================================================
+       IN-GAME HUD
+       ===================================================================== */
+    .hud-top {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 25;
+      flex-wrap: wrap;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .hud-pill {
+      background: var(--hud-bg);
+      color: var(--cream);
+      border: var(--hud-border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      backdrop-filter: blur(8px);
+      cursor: pointer;
+      font-family: var(--font-sans);
+    }
+    .hud-pill:hover { border-color: var(--marigold); color: var(--marigold); }
+    .hud-brand { font-family: var(--font-display); color: var(--marigold); cursor: default; }
+    .hud-brand:hover { border-color: rgba(246, 241, 231, 0.2); }
+    .hud-live-dot { width: 8px; height: 8px; border-radius: 50%; background: #4ADE80; }
+
+    /* Proximity Call Prompt */
+    .zone-call-banner {
+      position: fixed;
+      top: 62px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--hud-bg);
+      color: var(--cream);
+      border: 1px solid rgba(242, 181, 68, 0.55);
+      border-radius: 999px;
+      padding: 6px 10px 6px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 26;
+      backdrop-filter: blur(8px);
+      font-size: 0.84rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .zone-call-banner.visible { opacity: 1; pointer-events: auto; }
+
+    .banner-call-btn {
+      background: #22C55E;
+      color: #0B1912;
+      border: none;
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Hover Tooltip */
+    .hover-tooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 30;
+      background: var(--ink);
+      color: var(--marigold);
+      border: 1px solid rgba(242, 181, 68, 0.6);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      opacity: 0;
+      transform: translate(-50%, -135%);
+      white-space: nowrap;
+    }
+    .hover-tooltip.visible { opacity: 1; }
+
+    /* Bottom Game Dock */
+    .hud-dock {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--hud-bg);
+      border: var(--hud-border);
+      border-radius: 999px;
+      padding: 6px 10px;
+      z-index: 25;
+      backdrop-filter: blur(10px);
+      max-width: calc(100vw - 20px);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .hud-dock::-webkit-scrollbar { display: none; }
+
+    .dock-btn {
+      background: transparent;
+      color: var(--cream);
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .dock-btn:hover { background: rgba(246, 241, 231, 0.12); }
+    .dock-btn.active { background: var(--marigold); color: var(--ink); }
+    .dock-btn.danger { background: var(--crimson); color: var(--cream); }
+    .dock-btn.mic-on { background: #22C55E; color: #0B1912; }
+
+    .dock-divider { width: 1px; height: 20px; background: rgba(246, 241, 231, 0.22); flex-shrink: 0; }
+    .dock-count { font-size: 0.78rem; font-weight: 700; color: var(--marigold); padding: 0 8px; white-space: nowrap; }
+
+    /* Slide-out Room Chat Drawer */
+    .chat-drawer {
+      position: fixed;
+      top: 66px;
+      right: 14px;
+      bottom: 76px;
+      width: min(320px, calc(100vw - 28px));
+      background: var(--hud-bg);
+      border: var(--hud-border);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      z-index: 35;
+      backdrop-filter: blur(12px);
+      overflow: hidden;
+    }
+    .chat-drawer[hidden] { display: none; }
+
+    .chat-header {
+      padding: 12px 16px;
+      border-bottom: var(--hud-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.88rem;
+    }
+
+    .chat-msg {
+      background: rgba(246, 241, 231, 0.08);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .chat-msg strong { color: var(--marigold); display: block; font-size: 0.78rem; margin-bottom: 2px; }
+
+    .chat-form {
+      display: flex;
+      gap: 6px;
+      padding: 10px;
+      border-top: var(--hud-border);
+    }
+
+    .chat-input {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: var(--hud-border);
+      background: rgba(0, 0, 0, 0.35);
+      color: var(--cream);
+      font-family: var(--font-sans);
+    }
+
+    .chat-send {
+      background: var(--marigold);
+      color: var(--ink);
+      border: none;
+      border-radius: 8px;
+      padding: 0 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Mobile D-Pad */
+    .mobile-dpad {
+      position: fixed;
+      bottom: 74px;
+      left: 14px;
+      display: none;
+      grid-template-columns: repeat(3, 40px);
+      grid-template-rows: repeat(2, 40px);
+      gap: 4px;
+      z-index: 24;
+    }
+    .dpad-btn {
+      background: var(--hud-bg);
+      color: var(--cream);
+      border: var(--hud-border);
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      touch-action: none;
+    }
+    .dpad-up { grid-column: 2; grid-row: 1; }
+    .dpad-left { grid-column: 1; grid-row: 2; }
+    .dpad-down { grid-column: 2; grid-row: 2; }
+    .dpad-right { grid-column: 3; grid-row: 2; }
+
+    @media (pointer: coarse), (max-width: 768px) {
+      .mobile-dpad { display: grid; }
+    }
+
+    /* Modals */
+    .station-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(8, 20, 24, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      backdrop-filter: blur(4px);
+    }
+    .station-modal[hidden] { display: none; }
+
+    .station-card {
+      position: relative;
+      width: min(540px, 100%);
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--cream);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 2rem;
+    }
+
+    .station-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(20, 20, 20, 0.16);
+      background: var(--marigold);
+      color: var(--ink);
+      font-size: 1.25rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .station-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      background: var(--marigold);
+      color: var(--ink);
+      padding: 3px 10px;
+      border-radius: var(--radius);
+      margin-bottom: 0.75rem;
+    }
+
+    .station-card h2 { font-family: var(--font-display); margin: 0 0 0.5rem; font-size: 1.5rem; }
+    .station-cta {
+      display: inline-block;
+      margin-top: 0.9rem;
+      background: var(--crimson);
+      color: var(--cream);
+      padding: 10px 18px;
+      border-radius: var(--radius);
+      text-decoration: none;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+    }
+
+    .modal-form { display: grid; gap: 0.75rem; margin-top: 0.75rem; }
+    .modal-form input, .modal-form select {
+      padding: 9px 12px;
+      border: 1px solid rgba(20, 20, 20, 0.2);
+      border-radius: 6px;
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+    }
+  </style>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <canvas id="world-canvas" aria-label="BOOKMARKED Virtual Library House"></canvas>
+  <div id="labels-layer" aria-hidden="true"></div>
 
-  <!-- Custom Bookmark Cursor -->
-  <div id="custom-cursor" class="custom-cursor" aria-hidden="true">
-    <svg viewBox="0 0 24 32" width="20" height="26">
-      <path d="M4 2h16v27l-8-6-8 6V2z" fill="#F2B544" stroke="#141414" stroke-width="1.5"/>
-    </svg>
+  <!-- Character Creator Entry Overlay -->
+  <div id="entry-overlay" class="entry-overlay" role="dialog" aria-modal="true" aria-labelledby="entry-title">
+    <div class="entry-card">
+      <span class="entry-kicker">School of the Future, TIU West Bengal</span>
+      <h1 id="entry-title">BOOKMARKED</h1>
+      <p class="entry-sub">Pick your character and step straight into our interactive 3D library house.</p>
+
+      <div class="entry-field">
+        <label for="char-name">Your Name</label>
+        <input type="text" id="char-name" class="entry-input" maxlength="20" placeholder="e.g., Ananya" value="Reader" />
+      </div>
+
+      <div class="entry-field">
+        <label>Jacket Color</label>
+        <div class="swatch-row" id="entry-swatches">
+          <button type="button" class="swatch-btn active" data-color="#C4161C" style="background:#C4161C" aria-label="Crimson"></button>
+          <button type="button" class="swatch-btn" data-color="#F2B544" style="background:#F2B544" aria-label="Marigold"></button>
+          <button type="button" class="swatch-btn" data-color="#0B3C49" style="background:#0B3C49" aria-label="Teal"></button>
+          <button type="button" class="swatch-btn" data-color="#F6F1E7" style="background:#F6F1E7" aria-label="Cream"></button>
+          <button type="button" class="swatch-btn" data-color="#141414" style="background:#141414" aria-label="Ink"></button>
+          <button type="button" class="swatch-btn" data-color="#D96B27" style="background:#D96B27" aria-label="Amber"></button>
+        </div>
+      </div>
+
+      <div class="entry-field">
+        <label>Style</label>
+        <div class="style-row">
+          <button type="button" class="style-btn active" data-style="cap">Cap</button>
+          <button type="button" class="style-btn" data-style="glasses">Glasses</button>
+          <button type="button" class="style-btn" data-style="classic">Classic</button>
+        </div>
+      </div>
+
+      <div class="entry-field">
+        <label for="start-zone">Start Zone</label>
+        <select id="start-zone" class="entry-select">
+          <option value="reception">Main Hall</option>
+          <option value="shelf">Bookshelf Wall (32 books)</option>
+          <option value="circle">Reading Circle (Voice Room)</option>
+          <option value="swap">Book Swap Corner</option>
+          <option value="board">Events Board</option>
+        </select>
+      </div>
+
+      <button type="button" id="enter-house-btn" class="enter-btn">Enter Library House &rarr;</button>
+    </div>
   </div>
 
-  <!-- Right-Edge Scroll Progress Bookmark -->
-  <aside class="scroll-bookmark-track" aria-hidden="true">
-    <div id="scroll-bookmark" class="scroll-bookmark">
-      <span class="scroll-bookmark-label" id="scroll-bookmark-pct">0%</span>
-      <svg viewBox="0 0 24 44" width="22" height="40">
-        <path d="M2 2h20v38l-10-7-10 7V2z" fill="#F2B544" stroke="#141414" stroke-width="1.5"/>
-      </svg>
+  <!-- In-Game Top HUD -->
+  <div class="hud-top">
+    <div class="hud-group">
+      <span class="hud-pill hud-brand"><span class="hud-live-dot"></span>BOOKMARKED</span>
+      <span class="hud-pill" id="zone-indicator">Main Hall</span>
     </div>
+    <div class="hud-group">
+      <button type="button" id="music-btn" class="hud-pill">Sound off</button>
+      <button type="button" id="reset-cam-btn" class="hud-pill">Reset View</button>
+      <button type="button" id="avatar-btn" class="hud-pill">Character</button>
+      <a href="classic.html" class="hud-pill">Classic View</a>
+    </div>
+  </div>
+
+  <!-- Proximity Zone Call Banner -->
+  <div id="zone-call-banner" class="zone-call-banner" aria-live="polite">
+    <span id="zone-call-text">You entered Reading Circle</span>
+    <button type="button" id="zone-call-join" class="banner-call-btn">Join Call</button>
+  </div>
+
+  <div id="hover-tooltip" class="hover-tooltip"></div>
+
+  <!-- Slide-out Room Chat Drawer -->
+  <aside id="chat-drawer" class="chat-drawer" aria-label="House Chat" hidden>
+    <div class="chat-header">
+      <span>House Chat</span>
+      <button type="button" id="chat-close" style="background:none;border:none;color:var(--cream);font-size:1.2rem;cursor:pointer;" aria-label="Close chat">&times;</button>
+    </div>
+    <div id="chat-messages" class="chat-messages">
+      <div class="chat-msg"><strong>Ananya (Reading Circle)</strong>Just started Part II of The Shadow Lines. Anyone joining the 4:30 PM meetup?</div>
+      <div class="chat-msg"><strong>Rohan (Bookshelf)</strong>Added Dune and Project Hail Mary to the Sci-Fi row!</div>
+      <div class="chat-msg"><strong>Meera (Book Swap)</strong>Wrap your mystery book with three clues for Jan 12.</div>
+    </div>
+    <form id="chat-form" class="chat-form">
+      <input type="text" id="chat-input" class="chat-input" placeholder="Say hello..." maxlength="180" autocomplete="off" />
+      <button type="submit" class="chat-send">Send</button>
+    </form>
   </aside>
 
-  <!-- =====================================================================
-       1) INTRO: THE BOOK OPENS (Dark Crimson/Cream Cover, Nothing Else Visible)
-       ===================================================================== -->
-  <div id="intro-overlay" class="intro-overlay" role="dialog" aria-modal="true" aria-label="Welcome to Bookmarked">
-    <div id="intro-book-wrapper" class="intro-book-wrapper" tabindex="0" role="button" aria-label="Tap to open the Bookmarked hardback book">
-      <div id="intro-book" class="intro-book">
-        <div class="book-ground-shadow" aria-hidden="true"></div>
-        <div class="book-back-board"></div>
-        <div class="book-page-block-right" aria-hidden="true"></div>
-        <div class="book-page-block-bottom" aria-hidden="true"></div>
-        <div id="intro-bottom-ribbon" class="book-bottom-ribbon" aria-hidden="true"></div>
-
-        <!-- Settled Right-Hand Page -->
-        <div id="intro-base-page" class="book-base-page">
-          <div class="page-frame" aria-hidden="true"></div>
-          <span class="page-chapter">CHAPTER I</span>
-          <p class="page-epigraph">“Different Readers.<br/>Shared Stories.”</p>
-          <span class="page-folio">TIU, WEST BENGAL</span>
-
-          <div id="intro-ribbon" class="intro-ribbon" aria-hidden="true">
-            <div class="intro-ribbon-tail"></div>
-          </div>
-
-          <svg id="intro-sparkle" class="intro-sparkle" viewBox="0 0 48 48" width="32" height="32" aria-hidden="true">
-            <path d="M24 4 L27 19 L42 22 L27 25 L24 40 L21 25 L6 22 L21 19 Z" fill="#F2B544" stroke="#141414" stroke-width="1.5" stroke-linejoin="round"/>
-          </svg>
-        </div>
-
-        <div id="intro-page-3" class="book-flip-page"></div>
-        <div id="intro-page-2" class="book-flip-page"></div>
-        <div id="intro-page-1" class="book-flip-page"></div>
-
-        <div class="book-spine" aria-hidden="true">
-          <span>BOOKMARKED</span>
-        </div>
-
-        <div id="intro-cover-assembly" class="book-cover-assembly">
-          <div class="book-front-cover">
-            <div class="cover-border">
-              <span class="cover-kicker">SCHOOL OF THE FUTURE, TIU WB</span>
-              <h2 class="cover-title">BOOKMARKED</h2>
-              <div class="cover-ribbon-emblem" aria-hidden="true">
-                <svg viewBox="0 0 40 56" width="36" height="50">
-                  <path d="M4 2h32v50l-16-11L4 52V2z" fill="#F2B544" stroke="#141414" stroke-width="1.5"/>
-                </svg>
-              </div>
-              <p class="cover-tagline">DIFFERENT READERS.<br/>SHARED STORIES.</p>
-            </div>
-          </div>
-          <div class="book-inside-cover" aria-hidden="true">
-            <div class="endpaper-pattern"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <p id="intro-prompt" class="intro-prompt">
-      <span class="pulsing-dot" aria-hidden="true"></span>
-      Tap to open
-    </p>
-
-    <button type="button" id="skip-intro-btn" class="skip-intro-btn">
-      Skip intro &rarr;
-    </button>
+  <!-- Mobile D-Pad -->
+  <div class="mobile-dpad" aria-label="Walk controls">
+    <button type="button" class="dpad-btn dpad-up" data-move="forward" aria-label="Walk forward">&uarr;</button>
+    <button type="button" class="dpad-btn dpad-left" data-move="left" aria-label="Strafe left">&larr;</button>
+    <button type="button" class="dpad-btn dpad-down" data-move="backward" aria-label="Walk backward">&darr;</button>
+    <button type="button" class="dpad-btn dpad-right" data-move="right" aria-label="Strafe right">&rarr;</button>
   </div>
 
-  <!-- =====================================================================
-       STICKY NAVBAR
-       ===================================================================== -->
-  <header id="site-header" class="site-header">
-    <nav class="navbar container" aria-label="Primary Navigation">
-      <a href="#home" class="nav-brand" aria-label="BOOKMARKED Home">
-        BOOKM<span class="ribbon-a-mini" aria-hidden="true">A</span>RKED
-      </a>
+  <!-- Bottom Game Dock -->
+  <nav class="hud-dock" aria-label="Virtual House Controls">
+    <button type="button" class="dock-btn active" data-goto="stage">Stage</button>
+    <button type="button" class="dock-btn" data-goto="seating">Seats</button>
+    <button type="button" class="dock-btn" data-goto="shelf">Bookshelf</button>
+    <button type="button" class="dock-btn" data-goto="circle">Circle</button>
+    <button type="button" class="dock-btn" data-goto="swap">Swap</button>
+    <button type="button" class="dock-btn" data-goto="board">Events</button>
+    <button type="button" class="dock-btn" data-goto="join">Join</button>
+    <span class="dock-divider" aria-hidden="true"></span>
+    <button type="button" id="sit-toggle-btn" class="dock-btn">Sit</button>
+    <button type="button" id="mic-btn" class="dock-btn">Mic off</button>
+    <button type="button" id="call-btn" class="dock-btn danger">Call</button>
+    <button type="button" id="chat-btn" class="dock-btn">Chat</button>
+    <span class="dock-divider" aria-hidden="true"></span>
+    <span class="dock-count">19 online</span>
+  </nav>
 
-      <ul id="nav-menu" class="nav-menu">
-        <li><a href="#picks" class="nav-link">Picks</a></li>
-        <li><a href="#shelves" class="nav-link">Shelf</a></li>
-        <li><a href="#events" class="nav-link">Events</a></li>
-        <li><a href="#currently-reading" class="nav-link">Reading</a></li>
-        <li><a href="library.html" class="nav-link">3D Room</a></li>
-        <li><a href="#about" class="nav-link">FAQ</a></li>
-        <li><a href="#join" class="nav-link nav-link-cta">Join</a></li>
-      </ul>
-
-      <div class="nav-controls">
-        <button type="button" id="sound-toggle" class="sound-toggle" aria-pressed="false" title="Toggle subtle page-turn sound">
-          <svg class="icon-sound-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M11 5L6 9H2v6h4l5 4V5z"/>
-            <line x1="23" y1="9" x2="17" y2="15"/>
-            <line x1="17" y1="9" x2="23" y2="15"/>
-          </svg>
-          <svg class="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M11 5L6 9H2v6h4l5 4V5z"/>
-            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-          </svg>
-          <span class="sr-only">Toggle page-turn sound</span>
-        </button>
-
-        <button type="button" id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation menu">
-          <span class="hamburger-line"></span>
-          <span class="hamburger-line"></span>
-          <span class="hamburger-line"></span>
-        </button>
-      </div>
-    </nav>
-  </header>
-
-  <main id="main-content">
-    <!-- =====================================================================
-         HERO (Crimson Background #C4161C, Cream Text #F6F1E7, Marigold Brand #F2B544)
-         ===================================================================== -->
-    <section id="home" class="panel panel-crimson hero-section" aria-label="Reception">
-      <div class="container">
-        <div class="hero-grid">
-          <div class="hero-copy">
-            <h1 class="hero-wordmark" aria-label="BOOKMARKED">
-              BOOKM<span class="ribbon-a" aria-hidden="true">
-                <svg class="ribbon-a-svg" viewBox="0 0 72 96">
-                  <path d="M8 4 H64 V92 L36 72 L8 92 Z" fill="#F2B544" stroke="#141414" stroke-width="2.5" stroke-linejoin="round"/>
-                  <path d="M36 18 L22 54 H50 Z" fill="#C4161C" stroke="#141414" stroke-width="2"/>
-                  <rect x="26" y="42" width="20" height="6" fill="#F2B544"/>
-                </svg>
-              </span>RKED
-            </h1>
-
-            <p class="hero-tagline">DIFFERENT READERS. SHARED STORIES.</p>
-            <div class="hero-marigold-rule" aria-hidden="true"></div>
-
-            <p class="hero-subtitle">
-              The college book club of School of the Future, Techno India University, West Bengal. Free for every student.
-            </p>
-
-            <div class="hero-ctas-wrap">
-              <div class="hero-ctas">
-                <a href="#join" class="btn btn-marigold btn-hero-join">Join the Club</a>
-                <a href="library.html" class="btn btn-cream-outline">Walk 3D Library</a>
-                <a href="#shelves" class="btn btn-cream-outline">Explore the shelf</a>
-              </div>
-              <div class="hero-margin-note" aria-hidden="true">
-                <svg viewBox="0 0 44 28" width="36" height="22">
-                  <path d="M38 22 C24 22, 14 15, 8 5 M8 5 L6 13 M8 5 L16 8" fill="none" stroke="#F2B544" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-                <span>free for every student!</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Real Product Preview Frame + Club Motto Stack -->
-          <div class="hero-visual">
-            <div id="hero-books-stage" class="hero-product-frame">
-              <div class="product-frame-bar">
-                <span class="product-frame-label">December Club Desk, School of the Future</span>
-                <span class="product-frame-badge">68% Read</span>
-              </div>
-              <div class="product-frame-body">
-                <div class="product-cover-preview">
-                  <span class="product-cover-genre">Indian Authors</span>
-                  <h3>The Shadow Lines</h3>
-                  <p>Amitav Ghosh</p>
-                </div>
-                <div class="product-frame-details">
-                  <p class="product-motto-line">Good Books. Better People. Brighter Conversations.</p>
-                  <ul class="product-callout-list">
-                    <li><strong>Next Meetup:</strong> Dec 20, 4:30 PM, Room 302</li>
-                    <li><strong>Swap Rule:</strong> Bring one wrapped book with three handwritten clues</li>
-                    <li><strong>Club Archive:</strong> 32 curated titles across 9 genres</li>
-                  </ul>
-                  <a href="#currently-reading" class="product-frame-link">Open reading notes &rarr;</a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- =====================================================================
-         HOW IT WORKS (Dark Teal Panel, Ordered Numbered List instead of 4-Card Grid)
-         ===================================================================== -->
-    <section id="how-it-works" class="panel panel-teal section" aria-labelledby="how-heading">
-      <div class="container">
-        <div class="section-header">
-          <h2 id="how-heading" class="section-title">How the Club Works</h2>
-        </div>
-
-        <ol class="how-steps-list">
-          <li class="how-step-row">
-            <span class="how-step-num">01</span>
-            <div class="how-step-body">
-              <h3>Explore the picks</h3>
-              <p>Browse 32 student-recommended books across 9 genres on the club shelf.</p>
-            </div>
-          </li>
-          <li class="how-step-row">
-            <span class="how-step-num">02</span>
-            <div class="how-step-body">
-              <h3>Vote on the monthly read</h3>
-              <p>180+ active readers vote on each month’s shared book.</p>
-            </div>
-          </li>
-          <li class="how-step-row">
-            <span class="how-step-num">03</span>
-            <div class="how-step-body">
-              <h3>Read at your own pace</h3>
-              <p>Read between classes or over the weekend, with 42 books completed together so far.</p>
-            </div>
-          </li>
-          <li class="how-step-row">
-            <span class="how-step-num">04</span>
-            <div class="how-step-body">
-              <h3>Join the meetup</h3>
-              <p>Meet at School of the Future, Room 302 for chai, discussion, and book swaps (65+ meetings held).</p>
-            </div>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- =====================================================================
-         INTERACTIVE LIBRARY SHELF (Deep Surface, 3D Centre Pop)
-         ===================================================================== -->
-    <section id="shelves" class="panel panel-dark section shelf-section" aria-labelledby="shelf-heading">
-      <div class="container">
-        <div class="section-header section-header-row">
-          <div>
-            <h2 id="shelf-heading" class="section-title">Browse the Shelf</h2>
-          </div>
-          <div class="carousel-controls">
-            <button type="button" id="shelf-prev" class="carousel-btn" aria-label="Previous book on shelf">&larr;</button>
-            <button type="button" id="shelf-next" class="carousel-btn" aria-label="Next book on shelf">&rarr;</button>
-          </div>
-        </div>
-
-        <div class="genre-tabs" role="tablist" aria-label="Filter shelf by genre">
-          <button type="button" class="genre-tab active" role="tab" aria-selected="true" data-genre="All">All (32)</button>
-          <button type="button" class="genre-tab" role="tab" aria-selected="false" data-genre="Horror">Horror</button>
-          <button type="button" class="genre-tab" role="tab" aria-selected="false" data-genre="Sci-Fi">Sci-Fi</button>
-          <button type="button" class="genre-tab" role="tab" aria-selected="false" data-genre="Romance">Romance</button>
-          <button type="button" class="genre-tab" role="tab" aria-selected="false" data-genre="Thriller">Thriller</button>
-          <button type="button" class="genre-tab" role="tab" aria-selected="false" data-genre="Literary">Literary</button>
-          <button type="button" class="genre-tab" role="tab" aria-selected="false" data-genre="Fantasy">Fantasy</button>
-          <button type="button" class="genre-tab" role="tab" aria-selected="false" data-genre="Poetry">Poetry</button>
-          <button type="button" class="genre-tab" role="tab" aria-selected="false" data-genre="Indian Authors">Indian Authors</button>
-          <button type="button" class="genre-tab" role="tab" aria-selected="false" data-genre="Classics">Classics</button>
-        </div>
-      </div>
-
-      <div id="library-shelf-viewport" class="library-shelf-viewport" tabindex="0" aria-label="Interactive horizontal bookshelf">
-        <div id="library-shelf-track" class="library-shelf-track"></div>
-      </div>
-      <div class="shelf-ink-plank" aria-hidden="true"></div>
-
-      <div class="container">
-        <div id="shelf-spotlight" class="shelf-spotlight" aria-live="polite">
-          <div class="spotlight-meta">
-            <span id="spot-genre" class="spot-badge">Genre</span>
-            <span id="spot-rating" class="spot-rating">4.9 / 5</span>
-          </div>
-          <h3 id="spot-title" class="spot-title">The Shadow Lines</h3>
-          <p id="spot-author" class="spot-author">by Amitav Ghosh</p>
-          <p id="spot-recommender" class="spot-recommender">Recommended by Ananya Sen</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- =====================================================================
-         SCROLLING MEETUP TICKER
-         ===================================================================== -->
-    <div class="ticker-band-wrap" aria-hidden="true">
-      <div class="ticker-band">
-        <div class="ticker-track">
-          <span>NEXT MEETUP: DEC 20, BRING A BOOK, BRING A FRIEND &nbsp;&mdash;&nbsp;</span>
-          <span>NEXT MEETUP: DEC 20, BRING A BOOK, BRING A FRIEND &nbsp;&mdash;&nbsp;</span>
-          <span>NEXT MEETUP: DEC 20, BRING A BOOK, BRING A FRIEND &nbsp;&mdash;&nbsp;</span>
-          <span>NEXT MEETUP: DEC 20, BRING A BOOK, BRING A FRIEND &nbsp;&mdash;&nbsp;</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- =====================================================================
-         GENRE SECTION (Teal Panel)
-         ===================================================================== -->
-    <section id="genres" class="panel panel-teal section genre-showcase-section" aria-labelledby="genres-heading">
-      <div class="container genre-showcase-container">
-        <div class="section-header">
-          <h2 id="genres-heading" class="section-title">Explore by Genre</h2>
-        </div>
-
-        <div id="genre-words-list" class="genre-words-list">
-          <button type="button" class="genre-word-item" data-genre="Horror">Horror</button>
-          <button type="button" class="genre-word-item" data-genre="Sci-Fi">Sci-Fi</button>
-          <button type="button" class="genre-word-item" data-genre="Romance">Romance</button>
-          <button type="button" class="genre-word-item" data-genre="Thriller">Thriller</button>
-          <button type="button" class="genre-word-item" data-genre="Literary">Literary</button>
-          <button type="button" class="genre-word-item" data-genre="Fantasy">Fantasy</button>
-          <button type="button" class="genre-word-item" data-genre="Poetry">Poetry</button>
-          <button type="button" class="genre-word-item" data-genre="Indian Authors">Indian Authors</button>
-          <button type="button" class="genre-word-item" data-genre="Classics">Classics</button>
-        </div>
-
-        <div id="genre-floating-covers" class="genre-floating-covers" aria-hidden="true"></div>
-      </div>
-    </section>
-
-    <!-- =====================================================================
-         READERS' PICKS (Dark Panel)
-         ===================================================================== -->
-    <section id="picks" class="panel panel-dark section" aria-labelledby="picks-heading">
-      <div class="container">
-        <div class="section-header section-header-row">
-          <div>
-            <h2 id="picks-heading" class="section-title">Readers’ Picks</h2>
-          </div>
-          <div class="carousel-controls">
-            <button type="button" id="picks-prev" class="carousel-btn" aria-label="Previous recommendation">&larr;</button>
-            <button type="button" id="picks-next" class="carousel-btn" aria-label="Next recommendation">&rarr;</button>
-          </div>
-        </div>
-
-        <div id="picks-carousel" class="picks-carousel" tabindex="0" aria-label="Readers picks recommendation carousel"></div>
-      </div>
-    </section>
-
-    <!-- =====================================================================
-         "WANT TO JOIN THE CLUB?" BAND (Crimson Accent Band)
-         ===================================================================== -->
-    <section class="panel panel-crimson join-cta-band" aria-label="Join the Club Call to Action">
-      <div class="container join-cta-inner">
-        <div>
-          <span class="join-cta-note">open to all TIU students</span>
-          <h2 class="join-cta-title">Want to join the Club?</h2>
-        </div>
-        <a href="#join" class="btn btn-marigold">Claim Your Library Card &rarr;</a>
-      </div>
-    </section>
-
-    <!-- =====================================================================
-         EVENTS (Teal Panel)
-         ===================================================================== -->
-    <section id="events" class="panel panel-teal section" aria-labelledby="events-heading">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-tag">The Notice Board</span>
-          <h2 id="events-heading" class="section-title">Meetups &amp; Events</h2>
-        </div>
-
-        <div class="events-filter-bar">
-          <button type="button" class="events-toggle-btn active" data-filter="upcoming">Upcoming Meetups</button>
-          <button type="button" class="events-toggle-btn" data-filter="past">Past Archive</button>
-        </div>
-
-        <div id="notice-board" class="notice-board reveal-up"></div>
-      </div>
-    </section>
-
-    <!-- =====================================================================
-         CURRENTLY READING (Dark Panel)
-         ===================================================================== -->
-    <section id="currently-reading" class="panel panel-dark section" aria-labelledby="desk-heading">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-tag">Monthly Spotlight</span>
-          <h2 id="desk-heading" class="section-title">Currently Reading</h2>
-        </div>
-
-        <div id="reading-desk-scene" class="reading-desk-scene reveal-up"></div>
-      </div>
-    </section>
-
-    <!-- =====================================================================
-         VOICES (Teal Panel)
-         ===================================================================== -->
-    <section id="voices" class="panel panel-teal section" aria-labelledby="voices-heading">
-      <div class="container">
-        <div class="section-header">
-          <h2 id="voices-heading" class="section-title">Voices</h2>
-        </div>
-
-        <div id="voices-grid" class="voices-grid"></div>
-      </div>
-    </section>
-
-    <!-- =====================================================================
-         GALLERY (Dark Panel)
-         ===================================================================== -->
-    <section id="gallery" class="panel panel-dark section" aria-labelledby="gallery-heading">
-      <div class="container">
-        <div class="section-header">
-          <h2 id="gallery-heading" class="section-title">Gallery</h2>
-        </div>
-
-        <div id="gallery-masonry" class="gallery-masonry"></div>
-      </div>
-    </section>
-
-    <!-- =====================================================================
-         TEAM (Teal Panel)
-         ===================================================================== -->
-    <section id="team" class="panel panel-teal section" aria-labelledby="team-heading">
-      <div class="container">
-        <div class="section-header">
-          <h2 id="team-heading" class="section-title">Core Team</h2>
-        </div>
-
-        <div id="team-grid" class="team-grid"></div>
-      </div>
-    </section>
-
-    <!-- =====================================================================
-         ABOUT & FAQ (Dark Panel)
-         ===================================================================== -->
-    <section id="about" class="panel panel-dark section" aria-labelledby="about-heading">
-      <div class="container">
-        <div class="section-header">
-          <h2 id="about-heading" class="section-title">About &amp; FAQ</h2>
-        </div>
-
-        <div class="about-grid">
-          <div class="about-narrative reveal-up">
-            <p class="lead-paragraph">
-              Born inside School of the Future, Techno India University, West Bengal, BOOKMARKED is a commons for readers across campus.
-            </p>
-            <p>
-              Whether you finish a novel in a weekend or read a few pages between lectures, there is a chair waiting for you here.
-            </p>
-
-            <blockquote class="epigraph-quote">
-              <p>“We read to know we are not alone, and we gather to discover how differently each of us heard the same story.”</p>
-              <footer>BOOKMARKED Manifesto, Chapter I</footer>
-            </blockquote>
-          </div>
-
-          <div class="about-stats reveal-up">
-            <div class="stat-card">
-              <span class="stat-number" data-target="180" data-suffix="+">180+</span>
-              <span class="stat-label">Active Readers</span>
-            </div>
-            <div class="stat-card">
-              <span class="stat-number" data-target="42" data-suffix="">42</span>
-              <span class="stat-label">Books Read Together</span>
-            </div>
-            <div class="stat-card">
-              <span class="stat-number" data-target="65" data-suffix="+">65+</span>
-              <span class="stat-label">Meetings Held</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- =====================================================================
-         JOIN (Teal Panel — Library Card)
-         ===================================================================== -->
-    <section id="join" class="panel panel-teal section" aria-labelledby="join-heading">
-      <div class="container">
-        <div class="section-header">
-          <h2 id="join-heading" class="section-title">Join the Club</h2>
-        </div>
-
-        <div class="library-card-wrapper reveal-up">
-          <form id="library-card-form" class="library-card" novalidate>
-            <div class="library-card-header">
-              <div>
-                <span class="card-issuer">SCHOOL OF THE FUTURE, TECHNO INDIA UNIVERSITY WB</span>
-                <h3 class="card-title">BOOKMARKED BORROWER’S CARD</h3>
-              </div>
-              <span class="card-serial">NO. TIU-BM-2026</span>
-            </div>
-
-            <div class="library-card-grid">
-              <div class="form-field">
-                <label for="member-name">Full Name <span aria-hidden="true">*</span></label>
-                <input type="text" id="member-name" name="name" required placeholder="e.g., Ananya Sen" autocomplete="name" />
-              </div>
-
-              <div class="form-field">
-                <label for="member-email">University Email <span aria-hidden="true">*</span></label>
-                <input type="email" id="member-email" name="email" required placeholder="e.g., ananya@technoindiauniversity.ac.in" autocomplete="email" />
-              </div>
-
-              <div class="form-field">
-                <label for="member-dept">Department / School <span aria-hidden="true">*</span></label>
-                <input type="text" id="member-dept" name="department" required placeholder="e.g., B.Tech CSE (School of the Future)" />
-              </div>
-
-              <div class="form-field">
-                <label for="member-year">Year of Study <span aria-hidden="true">*</span></label>
-                <select id="member-year" name="year" required>
-                  <option value="">Select year...</option>
-                  <option value="1st Year">1st Year</option>
-                  <option value="2nd Year">2nd Year</option>
-                  <option value="3rd Year">3rd Year</option>
-                  <option value="4th Year">4th Year</option>
-                  <option value="Postgraduate / Faculty">Postgraduate / Faculty</option>
-                </select>
-              </div>
-
-              <div class="form-field">
-                <label for="member-genre">Favourite Genre <span aria-hidden="true">*</span></label>
-                <select id="member-genre" name="genre" required>
-                  <option value="">Pick a shelf...</option>
-                  <option value="Horror">Horror</option>
-                  <option value="Sci-Fi">Sci-Fi</option>
-                  <option value="Romance">Romance</option>
-                  <option value="Thriller">Thriller</option>
-                  <option value="Literary">Literary</option>
-                  <option value="Fantasy">Fantasy</option>
-                  <option value="Poetry">Poetry</option>
-                  <option value="Indian Authors">Indian Authors</option>
-                  <option value="Classics">Classics</option>
-                </select>
-              </div>
-
-              <div class="form-field">
-                <label for="member-reading">What are you reading now?</label>
-                <input type="text" id="member-reading" name="currentRead" placeholder="e.g., The Shadow Lines by Amitav Ghosh" />
-              </div>
-            </div>
-
-            <div class="library-card-footer">
-              <p id="form-feedback" class="form-feedback" role="status" aria-live="polite"></p>
-              <button type="submit" class="btn btn-crimson">Stamp &amp; Submit Card</button>
-            </div>
-
-            <div id="approved-stamp" class="approved-stamp" aria-hidden="true">
-              <span>APPROVED</span>
-              <small>WELCOME TO THE CLUB</small>
-            </div>
-          </form>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- FOOTER -->
-  <footer id="footer" class="site-footer">
-    <div class="container">
-      <div class="footer-top">
-        <div class="footer-brand">
-          <div class="footer-wordmark">BOOKM<span class="ribbon-a-mini" aria-hidden="true">A</span>RKED</div>
-          <p class="footer-tagline">DIFFERENT READERS. SHARED STORIES.</p>
-          <p class="footer-motto">Good Books. Better People. Brighter Conversations.</p>
-        </div>
-
-        <div class="footer-links">
-          <h4>Connect</h4>
-          <ul>
-            <li><a href="mailto:bookmarked@technoindiauniversity.ac.in">bookmarked@technoindiauniversity.ac.in</a></li>
-            <li><a id="footer-phone" href="tel:+919830000000">+91 98300 00000</a></li>
-            <li><a id="footer-instagram" href="https://www.instagram.com/bookmarked.tiu/" target="_blank" rel="noopener noreferrer">Instagram (@bookmarked.tiu)</a></li>
-            <li><a id="footer-linkedin" href="https://www.linkedin.com/school/techno-india-university-west-bengal/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
-            <li><a href="privacy.html">Privacy Policy</a></li>
-          </ul>
-        </div>
-
-        <div class="footer-actions">
-          <a href="#home" id="back-to-top" class="btn btn-cream-outline">↑ Return Book</a>
-          <button type="button" id="replay-intro-btn" class="replay-intro-btn">Replay intro</button>
-        </div>
-      </div>
-
-      <div class="footer-bottom">
-        <p>&copy; 2026 BOOKMARKED, School of the Future, Techno India Group, Techno India University, West Bengal.</p>
-      </div>
-    </div>
-  </footer>
-
-  <!-- BOOK DETAIL OVERLAY -->
-  <div id="book-detail-overlay" class="book-detail-overlay" role="dialog" aria-modal="true" aria-labelledby="detail-title" hidden>
-    <div class="detail-backdrop"></div>
-    <div class="detail-container">
-      <button type="button" id="detail-close-btn" class="detail-close-btn" aria-label="Close book detail">&times;</button>
-      <div id="detail-spine-stack" class="detail-spine-stack" aria-label="Other books on shelf"></div>
-
-      <div class="detail-split">
-        <div class="detail-info">
-          <div id="detail-tags" class="detail-tags"></div>
-          <h2 id="detail-title" class="detail-title">Book Title</h2>
-          <p id="detail-author" class="detail-author">by Author Name</p>
-          <div id="detail-rating" class="detail-rating">4.9 / 5.0</div>
-
-          <div class="detail-review-card">
-            <span class="detail-review-label">CLUB REVIEW</span>
-            <p id="detail-review" class="detail-review-text"></p>
-            <p id="detail-recommender" class="detail-recommender"></p>
-          </div>
-
-          <div class="detail-nav-arrows">
-            <button type="button" id="detail-prev" class="carousel-btn" aria-label="Previous book">&larr;</button>
-            <button type="button" id="detail-next" class="carousel-btn" aria-label="Next book">&rarr;</button>
-          </div>
-        </div>
-
-        <div class="detail-cover-stage">
-          <div id="detail-cover-card" class="detail-cover-card">
-            <span id="detail-cover-genre" class="detail-cover-genre">Genre</span>
-            <h3 id="detail-cover-title" class="detail-cover-title">Book Title</h3>
-            <span id="detail-cover-author" class="detail-cover-author">Author</span>
-          </div>
-        </div>
-      </div>
+  <!-- Station / Book / Call / Join Modal -->
+  <div id="station-modal" class="station-modal" role="dialog" aria-modal="true" hidden>
+    <div class="station-card">
+      <button type="button" id="station-close" class="station-close" aria-label="Close">&times;</button>
+      <span id="station-tag" class="station-tag">Station</span>
+      <h2 id="station-title">Title</h2>
+      <div id="station-body"></div>
     </div>
   </div>
 
-  <!-- GALLERY LIGHTBOX MODAL -->
-  <div id="lightbox-modal" class="modal-backdrop lightbox-backdrop" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption" hidden>
-    <div class="lightbox-content">
-      <button type="button" id="lightbox-close" class="modal-close-btn" aria-label="Close photo">&times;</button>
-      <button type="button" id="lightbox-prev" class="lightbox-nav" aria-label="Previous photo">&larr;</button>
-      <figure class="lightbox-figure">
-        <img id="lightbox-img" src="" alt="" />
-        <figcaption id="lightbox-caption"></figcaption>
-      </figure>
-      <button type="button" id="lightbox-next" class="lightbox-nav" aria-label="Next photo">&rarr;</button>
-    </div>
-  </div>
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-  <script src="data.js" defer></script>
-  <script src="main.js" defer></script>
+  <script src="data.js"></script>
+  <script type="module" src="library-3d.js"></script>
 </body>
 </html>
