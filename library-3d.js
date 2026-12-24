@@ -1034,7 +1034,7 @@ function setCameraMode(mode) {
     controls.enabled = false;
     camera.fov = 62;
     camera.updateProjectionMatrix();
-    showToast('View: First Person (Drag mouse to look)');
+    showToast('View: First Person (Move mouse to look — Esc unlocks cursor)');
   } else if (mode === 'eagle') {
     controls.enabled = true;
     camera.fov = 45;
@@ -1163,7 +1163,13 @@ micBtn?.addEventListener('click', async () => {
   catch { openModal('Microphone', 'Permission Needed', '<p>Microphone access was denied. You can still chat or open the <strong>Call</strong> room.</p>'); }
 });
 
-chatBtn?.addEventListener('click', () => { chatDrawer.hidden = !chatDrawer.hidden; if (!chatDrawer.hidden) chatInput?.focus(); });
+chatBtn?.addEventListener('click', () => {
+  chatDrawer.hidden = !chatDrawer.hidden;
+  if (!chatDrawer.hidden) {
+    if (document.pointerLockElement) document.exitPointerLock?.();
+    chatInput?.focus();
+  }
+});
 chatClose?.addEventListener('click', () => { chatDrawer.hidden = true; });
 chatForm?.addEventListener('submit', (e) => {
   e.preventDefault();
@@ -1202,6 +1208,7 @@ musicBtn?.addEventListener('click', () => {
 
 function openModal(tag, title, html) {
   if (!modal) return;
+  if (document.pointerLockElement) document.exitPointerLock?.();
   modalTag.textContent = tag;
   modalTitle.textContent = title;
   modalBody.innerHTML = html;
@@ -1215,7 +1222,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal &&
    7. INPUT: FIRST-PERSON MOUSE-LOOK, WASD, SPACE JUMP, RAYCAST INTERACTION
    ------------------------------------------------------------------------- */
 const keys = { forward: false, backward: false, left: false, right: false };
-let dragging = false, lastX = 0, lastY = 0, movedDist = 0;
+let dragging = false, lastX = null, lastY = null, movedDist = 0;
 
 function isTyping(target) {
   return target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT');
@@ -1226,23 +1233,41 @@ canvas.addEventListener('pointerdown', (e) => {
 });
 window.addEventListener('pointermove', (e) => {
   if (!hasEntered) return;
-  if (dragging && cameraMode === 'fp' && (!modal || modal.hidden)) {
-    const dx = e.clientX - lastX;
-    const dy = e.clientY - lastY;
-    movedDist += Math.hypot(dx, dy);
-    lastX = e.clientX; lastY = e.clientY;
-    yaw -= dx * 0.0045;
-    pitch = Math.max(-0.65, Math.min(0.65, pitch - dy * 0.0038));
+  const uiOpen = (modal && !modal.hidden) || (chatDrawer && !chatDrawer.hidden);
+  if (cameraMode === 'fp' && !uiOpen) {
+    if (document.pointerLockElement === canvas) {
+      // Silky 360° Pointer-Lock FPS mouse-look
+      yaw -= (e.movementX || 0) * 0.0028;
+      pitch = Math.max(-0.72, Math.min(0.72, pitch - (e.movementY || 0) * 0.0024));
+    } else if (e.target === canvas) {
+      // Zero-click free mouse-look (no holding button needed!)
+      if (lastX === null || lastY === null) { lastX = e.clientX; lastY = e.clientY; }
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      movedDist += Math.hypot(dx, dy);
+      lastX = e.clientX; lastY = e.clientY;
+      if (Math.abs(dx) < 120 && Math.abs(dy) < 120) {
+        yaw -= dx * 0.0042;
+        pitch = Math.max(-0.72, Math.min(0.72, pitch - dy * 0.0034));
+      }
+    }
   }
   updateHover(e.clientX, e.clientY);
 });
 window.addEventListener('pointerup', (e) => {
-  const wasClick = dragging && movedDist < 8;
+  const wasClick = dragging && movedDist < 14;
   dragging = false;
   if (!wasClick || !hasEntered || (modal && !modal.hidden)) return;
   if (e.target !== canvas) return;
   const hit = pickInteractive(e.clientX, e.clientY);
-  if (hit) hit.userData.onActivate();
+  if (hit) {
+    hit.userData.onActivate();
+    return;
+  }
+  // Clicking empty space in First-Person engages seamless 360° Pointer Lock
+  if (cameraMode === 'fp' && document.pointerLockElement !== canvas) {
+    try { canvas.requestPointerLock?.(); } catch {}
+  }
 });
 
 const raycaster = new THREE.Raycaster();
