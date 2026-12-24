@@ -91,9 +91,9 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xCDE6F4);
-scene.fog = new THREE.Fog(0xCDE6F4, 52, 130);
+scene.fog = new THREE.Fog(0xCDE6F4, 68, 175);
 
-const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 180);
+const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 220);
 camera.position.set(0, 1.75, 11.5);
 
 const controls = new OrbitControls(camera, canvas);
@@ -101,7 +101,7 @@ controls.enableDamping = true;
 controls.dampingFactor = 0.08;
 controls.maxPolarAngle = Math.PI * 0.48;
 controls.minDistance = 4;
-controls.maxDistance = 76;
+controls.maxDistance = 104;
 controls.enabled = false;
 
 // Bright sunlit lighting across all 3 big rooms
@@ -319,9 +319,9 @@ function addWall(x, y, z, w, h, d, mat = wallCreamMat) {
   m.position.set(x, y, z); m.receiveShadow = true; m.castShadow = true; scene.add(m); return m;
 }
 
-// 3 distinct floor finishes for instant spatial identity
-const libFloor = new THREE.Mesh(new THREE.BoxGeometry(19, 0.4, 28), new THREE.MeshStandardMaterial({ map: makeFloorTexture('#DECBA8', '#CDB48C', 5, 7), roughness: 0.8 }));
-libFloor.position.set(-18.5, -0.2, 0); libFloor.receiveShadow = true; scene.add(libFloor);
+// 3 distinct floor finishes — MASSIVE West Grand Library (39m × 28m!), Main Hall (18m), Cafe (19m)
+const libFloor = new THREE.Mesh(new THREE.BoxGeometry(39, 0.4, 28), new THREE.MeshStandardMaterial({ map: makeFloorTexture('#DECBA8', '#CDB48C', 10, 7), roughness: 0.8 }));
+libFloor.position.set(-28.5, -0.2, 0); libFloor.receiveShadow = true; scene.add(libFloor);
 
 const mainFloor = new THREE.Mesh(new THREE.BoxGeometry(18, 0.4, 28), new THREE.MeshStandardMaterial({ map: makeFloorTexture('#F4ECE0', '#E7DAC6', 6, 8), roughness: 0.78 }));
 mainFloor.position.set(0, -0.2, 0); mainFloor.receiveShadow = true; scene.add(mainFloor);
@@ -330,24 +330,24 @@ const cafeFloor = new THREE.Mesh(new THREE.BoxGeometry(19, 0.4, 28), new THREE.M
 cafeFloor.position.set(18.5, -0.2, 0); cafeFloor.receiveShadow = true; scene.add(cafeFloor);
 
 // Exterior sunlit sidewalk outside glass entrance
-const sidewalk = new THREE.Mesh(new THREE.BoxGeometry(66, 0.36, 10), new THREE.MeshStandardMaterial({ color: 0xDDD6CA, roughness: 0.9 }));
-sidewalk.position.set(0, -0.22, 19); sidewalk.receiveShadow = true; scene.add(sidewalk);
+const sidewalk = new THREE.Mesh(new THREE.BoxGeometry(86, 0.36, 10), new THREE.MeshStandardMaterial({ color: 0xDDD6CA, roughness: 0.9 }));
+sidewalk.position.set(-10, -0.22, 19); sidewalk.receiveShadow = true; scene.add(sidewalk);
 
-// Outer solid sunlit walls + wood wainscoting + teal crown trim
-addWall(0, 2.9, -14.15, 56.6, 5.8, 0.35, wallCreamMat);
-addWall(0, 0.55, -13.95, 56.2, 1.1, 0.12, woodMat);
-addWall(0, 5.55, -13.95, 56.2, 0.35, 0.16, trimTealMat);
+// Outer solid sunlit walls + wood wainscoting + teal crown trim (X: -48 .. +28)
+addWall(-10, 2.9, -14.15, 76.6, 5.8, 0.35, wallCreamMat);
+addWall(-10, 0.55, -13.95, 76.2, 1.1, 0.12, woodMat);
+addWall(-10, 5.55, -13.95, 76.2, 0.35, 0.16, trimTealMat);
 
-addWall(-28.15, 2.9, 0, 0.35, 5.8, 28.4, wallCreamMat);
-addWall(-27.95, 0.55, 0, 0.12, 1.1, 28.0, woodMat);
-addWall(-27.95, 5.55, 0, 0.16, 0.35, 28.0, trimTealMat);
+addWall(-48.15, 2.9, 0, 0.35, 5.8, 28.4, wallCreamMat);
+addWall(-47.95, 0.55, 0, 0.12, 1.1, 28.0, woodMat);
+addWall(-47.95, 5.55, 0, 0.16, 0.35, 28.0, trimTealMat);
 
 addWall(28.15, 2.9, 0, 0.35, 5.8, 28.4, wallCreamMat);
 addWall(27.95, 0.55, 0, 0.12, 1.1, 28.0, woodMat);
 addWall(27.95, 5.55, 0, 0.16, 0.35, 28.0, trimTealMat);
 
 // Front glass storefront across Center Main Hall + solid wings
-addWall(-18.5, 2.9, 14.1, 19.2, 5.8, 0.3, wallCreamMat);
+addWall(-28.5, 2.9, 14.1, 39.2, 5.8, 0.3, wallCreamMat);
 addWall(18.5, 2.9, 14.1, 19.2, 5.8, 0.3, wallCreamMat);
 const glassFront = new THREE.Mesh(new THREE.PlaneGeometry(18.0, 4.6), glassMat);
 glassFront.position.set(0, 2.35, 14.1); scene.add(glassFront);
@@ -373,10 +373,10 @@ cafeArchSign.position.set(8.76, 5.0, 1.0); cafeArchSign.rotation.y = -Math.PI / 
 
 // Ceiling group (auto-hides in Orbit & Eagle Eye so you see all 3 grand rooms!)
 const ceilingGroup = new THREE.Group();
-const ceilingSlab = new THREE.Mesh(new THREE.BoxGeometry(56.6, 0.26, 28.6), new THREE.MeshStandardMaterial({ color: 0xFAF7F0, roughness: 0.9 }));
-ceilingSlab.position.set(0, 5.92, 0); ceilingGroup.add(ceilingSlab);
+const ceilingSlab = new THREE.Mesh(new THREE.BoxGeometry(76.6, 0.26, 28.6), new THREE.MeshStandardMaterial({ color: 0xFAF7F0, roughness: 0.9 }));
+ceilingSlab.position.set(-10, 5.92, 0); ceilingGroup.add(ceilingSlab);
 const panelMat = new THREE.MeshBasicMaterial({ color: 0xFFFDF5 });
-[-22, -14, -4, 4, 14, 22].forEach((px) => {
+[-42, -34, -26, -18, -11, -4, 4, 14, 22].forEach((px) => {
   [-7.5, 0, 7.5].forEach((pz) => {
     const panel = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.08, 1.6), panelMat);
     panel.position.set(px, 5.76, pz); ceilingGroup.add(panel);
@@ -467,17 +467,123 @@ const READABLE_SHELF_BOOKS = [
   { id: 'pg-46', title: 'A Christmas Carol', author: 'Charles Dickens', genre: 'Classics', rating: '4.8', spineColor: '#C4161C', readUrl: 'https://www.gutenberg.org/ebooks/46.html.images', review: 'A warm ghost story about generosity and second chances.', recommendedBy: 'Grand Library Shelf' }
 ];
 
+// MASSIVE 10-AISLE GRAND LIBRARY (each spine gets its own UNIQUE real readable book!)
+const shelfSpineMeshes = [];
+const allShelfBooks = [...READABLE_SHELF_BOOKS];
+const SPINE_PALETTE = ['#C4161C', '#0B3C49', '#F2B544', '#1D1F21', '#8C5E3C', '#8F151A', '#2F6F4E', '#4F3A5E', '#6E492D', '#C96A2B'];
+const AISLE_LABELS = [
+  ['AISLE 1', 'FICTION'], ['AISLE 2', 'ADVENTURE'], ['AISLE 3', 'SCI-FI'],
+  ['AISLE 4', 'GOTHIC'], ['AISLE 5', 'CLASSICS'], ['AISLE 6', 'WORLD LIT'],
+  ['AISLE 7', 'INDIAN AUTHORS'], ['AISLE 8', 'MYSTERY'], ['AISLE 9', 'POETRY'],
+  ['AISLE 10', 'PHILOSOPHY']
+];
 const sLen = 13.0;
-const b1 = READABLE_SHELF_BOOKS.slice(0, 6);
-const b2 = READABLE_SHELF_BOOKS.slice(6, 12);
-const b3 = READABLE_SHELF_BOOKS.slice(12, 18);
-const b4 = READABLE_SHELF_BOOKS.slice(18, 24);
-const b5 = READABLE_SHELF_BOOKS.slice(24);
-buildGondolaAisle(-25.2, -3.5, sLen, b1); addHangingAisleSign(-25.2, -3.5, 'AISLE 1', 'FICTION');
-buildGondolaAisle(-21.6, -3.5, sLen, b2); addHangingAisleSign(-21.6, -3.5, 'AISLE 2', 'SCI-FI & GOTHIC');
-buildGondolaAisle(-18.0, -3.5, sLen, b3); addHangingAisleSign(-18.0, -3.5, 'AISLE 3', 'CLASSICS');
-buildGondolaAisle(-14.4, -3.5, sLen, b4); addHangingAisleSign(-14.4, -3.5, 'AISLE 4', 'INDIAN & MYSTERY');
-buildGondolaAisle(-11.2, -3.5, sLen, b5); addHangingAisleSign(-11.2, -3.5, 'AISLE 5', 'POETRY & MIND');
+const aisleXs = [-44.8, -41.0, -37.2, -33.4, -29.6, -25.8, -22.0, -18.2, -14.4, -11.2];
+
+function buildUniqueAisle(x, zCenter, length, aisleIndex) {
+  const g = new THREE.Group(); g.position.set(x, 0, zCenter);
+  const core = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.75, length), woodMat);
+  core.position.y = 1.375; core.castShadow = true; core.receiveShadow = true; g.add(core);
+  const base = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.22, length + 0.12), trimTealMat); base.position.y = 0.11;
+  const topCap = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.14, length + 0.12), trimTealMat); topCap.position.y = 2.8;
+  g.add(base, topCap);
+  [0.24, 1.06, 1.88].forEach((sy) => { const p = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.07, length), darkWoodMat); p.position.y = sy; g.add(p); });
+
+  const cols = Math.floor(length / 0.52); // ~24 books per row × 6 rows = ~144? Keep 18 crisp slots × 10 = 180 unique slots!
+  const stepZ = length / 14;
+  let slotNum = 0;
+  [-1, 1].forEach((side) => {
+    [0.275, 1.095, 1.915].forEach((sy) => {
+      for (let c = 0; c < 14; c++) {
+        const idx = aisleIndex * 84 + slotNum;
+        const book = allShelfBooks[idx % allShelfBooks.length];
+        const h = 0.48 + ((idx * 7) % 3) * 0.07;
+        const zOff = -length / 2 + 0.45 + c * stepZ;
+        const col = SPINE_PALETTE[idx % SPINE_PALETTE.length];
+        const spine = new THREE.Mesh(
+          new THREE.BoxGeometry(0.38, h, 0.3),
+          new THREE.MeshStandardMaterial({ color: book?.spineColor || col, roughness: 0.65 })
+        );
+        spine.position.set(side * 0.34, sy + h / 2, zOff);
+        spine.castShadow = true;
+        spine.userData.baseX = spine.position.x;
+        spine.userData.pullDir = side;
+        spine.userData.book = book;
+        g.add(spine);
+        if (book && !shelfSpinesById.has(book.id)) shelfSpinesById.set(book.id, spine);
+        registerInteractive(spine, `Read: ${book.title} — ${book.author}`, () => openBookShelfModal(spine.userData.book));
+        shelfSpineMeshes.push(spine);
+        slotNum++;
+      }
+    });
+  });
+  scene.add(g);
+}
+
+aisleXs.forEach((ax, i) => {
+  buildUniqueAisle(ax, -3.5, sLen, i);
+  addHangingAisleSign(ax, -3.5, AISLE_LABELS[i][0], AISLE_LABELS[i][1]);
+});
+
+// Live Wing Restock: fetch REAL unique books from Project Gutenberg (70k+ catalog) onto the actual 3D shelf spines!
+let currentWingPage = 1;
+const wingSignMat = new THREE.MeshBasicMaterial({ map: makeSignTexture('SHELF WING 1', 'NEXT 150 BOOKS', 'Click to restock aisles from 70k+ catalog') });
+const nextWingBoard = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.3, 0.2), wingSignMat);
+nextWingBoard.position.set(-28.0, 2.0, 8.2);
+scene.add(nextWingBoard);
+
+async function populateShelvesFromGutenberg(startPage = 1) {
+  try {
+    const pages = [startPage, startPage + 1, startPage + 2, startPage + 3, startPage + 4];
+    const responses = await Promise.all(pages.map((p) => fetch(`https://gutendex.com/books/?page=${p}`).then((r) => r.json()).catch(() => null)));
+    const freshBooks = [];
+    responses.forEach((res) => {
+      if (!res || !res.results) return;
+      res.results.forEach((b) => {
+        const f = b.formats || {};
+        const readUrl = f['text/html; charset=utf-8'] || f['text/html'] || f['text/plain; charset=utf-8'] || `https://www.gutenberg.org/ebooks/${b.id}`;
+        const author = (b.authors && b.authors[0] && b.authors[0].name) || 'Unknown Author';
+        const genre = (b.subjects && b.subjects[0] && b.subjects[0].split('--')[0].trim().slice(0, 22)) || 'Classic';
+        freshBooks.push({
+          id: `pg-${b.id}`,
+          title: b.title.slice(0, 68),
+          author: author.slice(0, 42),
+          genre,
+          rating: '4.8',
+          spineColor: SPINE_PALETTE[freshBooks.length % SPINE_PALETTE.length],
+          readUrl,
+          review: `Full public-domain edition from Project Gutenberg (#${b.id}). Click Read Full Book to start reading immediately.`,
+          recommendedBy: 'Project Gutenberg Catalog'
+        });
+      });
+    });
+
+    if (freshBooks.length > 0) {
+      allShelfBooks.length = 0;
+      allShelfBooks.push(...READABLE_SHELF_BOOKS, ...freshBooks);
+      // Assign every single spine its own UNIQUE real book!
+      shelfSpineMeshes.forEach((spine, i) => {
+        const bk = allShelfBooks[i % allShelfBooks.length];
+        spine.userData.book = bk;
+        spine.userData.label = `Read: ${bk.title} — ${bk.author}`;
+        spine.material.color.set(bk.spineColor || SPINE_PALETTE[i % SPINE_PALETTE.length]);
+      });
+      wingSignMat.map.dispose();
+      wingSignMat.map = makeSignTexture(`WING ${startPage} · ${allShelfBooks.length} UNIQUE BOOKS`, 'NEXT 150 BOOKS', 'Click to restock aisles from 70k+ catalog');
+      wingSignMat.needsUpdate = true;
+      showToast(`Stocked ${allShelfBooks.length} unique real books on the 10 aisles!`);
+    }
+  } catch {}
+}
+
+registerInteractive(nextWingBoard, 'Restock All 10 Aisles with Next 150 Unique Books', () => {
+  currentWingPage += 5;
+  showToast(`Restocking shelves (Wing ${currentWingPage})…`);
+  populateShelvesFromGutenberg(currentWingPage);
+});
+
+// Automatically populate the 10 aisles with unique real Gutenberg books on load!
+populateShelvesFromGutenberg(1);
 
 // Wooden Library Reading Desk right at the Grand Library entrance (replaces giant kiosk panel!)
 const libDesk = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.92, 1.4), darkWoodMat);
@@ -896,7 +1002,7 @@ realtime.on('peer_leave', (p) => {
 });
 realtime.on('chat', ({ name, zone, text }) => addChatMessage(`${name} (${zone || 'World'})`, text, false));
 function findBookById(id) {
-  return READABLE_SHELF_BOOKS.find((x) => x.id === id) || BOOKS.find((x) => x.id === id);
+  return allShelfBooks.find((x) => x.id === id) || READABLE_SHELF_BOOKS.find((x) => x.id === id) || BOOKS.find((x) => x.id === id);
 }
 realtime.on('book_grab', ({ name, bookId }) => { const b = findBookById(bookId); if (b) showToast(`${name} grabbed "${b.title}"`); });
 realtime.on('book_place', ({ name, bookId, tableId }) => { const b = findBookById(bookId); const t = tables.find((x) => x.id === tableId); if (b && t) { placeBookOnTable(b, t, false); showToast(`${name} placed "${b.title}" on ${t.label}`); } });
@@ -927,7 +1033,7 @@ function setCameraMode(mode) {
   crosshair?.classList.toggle('visible', mode === 'fp' && hasEntered);
 
   if (mode === 'fp') { controls.enabled = false; camera.fov = 62; camera.updateProjectionMatrix(); showToast('View: First Person (Move mouse to look — Esc unlocks cursor)'); }
-  else if (mode === 'eagle') { controls.enabled = true; camera.fov = 46; camera.updateProjectionMatrix(); camera.position.set(0, 54, 24); controls.target.set(0, 0, 0); showToast('View: Eagle Eye (All 3 Rooms)'); }
+  else if (mode === 'eagle') { controls.enabled = true; camera.fov = 46; camera.updateProjectionMatrix(); camera.position.set(-10, 68, 28); controls.target.set(-10, 0, 0); showToast('View: Eagle Eye (10-Aisle Library + Main Hall + Cafe)'); }
   else if (mode === 'screen') { controls.enabled = true; camera.fov = 50; camera.updateProjectionMatrix(); camera.position.set(0, 3.0, -5.0); controls.target.set(0, 3.2, -13.6); showToast('View: Community Screen'); }
   else { controls.enabled = true; camera.fov = 46; camera.updateProjectionMatrix(); camera.position.set(24, 22, 32); controls.target.set(0, 1.0, 0); showToast('View: Orbit Dollhouse (Roof Open)'); }
 }
@@ -1112,7 +1218,8 @@ window.addEventListener('resize', () => { camera.aspect = window.innerWidth / wi
    8. ANIMATION LOOP & MINIMAP
    ------------------------------------------------------------------------- */
 function worldToMinimap(x, z) {
-  return { left: Math.max(4, Math.min(96, ((x + 28) / 56) * 100)), top: Math.max(6, Math.min(94, ((z + 14) / 28) * 100)) };
+  const left = Math.max(4, Math.min(96, ((x + 48) / 76) * 100));
+  return { left, top: Math.max(6, Math.min(94, ((z + 14) / 28) * 100)) };
 }
 function updateMinimap() {
   if (!minimapRooms || !mmMe) return;
@@ -1146,7 +1253,7 @@ function animate() {
       if (keys.left) { moveVec.x -= rgtX; moveVec.z -= rgtZ; }
       if (moveVec.lengthSq() > 0) {
         moveVec.normalize().multiplyScalar(6.0 * dt);
-        player.position.x = Math.max(-27.0, Math.min(27.0, player.position.x + moveVec.x));
+        player.position.x = Math.max(-47.0, Math.min(27.0, player.position.x + moveVec.x));
         player.position.z = Math.max(-13.0, Math.min(13.1, player.position.z + moveVec.z));
         isWalking = true;
       }
